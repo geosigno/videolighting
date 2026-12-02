@@ -1,7 +1,7 @@
 version: 2
 updates:
-  # npm dependencies (package.json), grouped into a single weekly PR to limit the noise.
-  - package-ecosystem: npm
+  # Dependencies (package.json, bun.lock), grouped into a single weekly PR to limit the noise.
+  - package-ecosystem: bun
     directory: "/"
     schedule:
       interval: weekly
