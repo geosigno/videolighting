@@ -118,8 +118,9 @@ glow on a dark page, and on a light page it leaves a light tint instead of a sha
 for a light or a dark theme.
 
 The halo's corners follow the rounded shape you see: the video's own `border-radius`, or else that
-of the first ancestor that clips it to a rounded shape (`overflow` other than `visible`). There is
-nothing to set.
+of the first ancestor that clips it to a rounded shape (`overflow` other than `visible`). A black
+backing under the video, in that same shape, keeps the halo from showing through the video when it
+paints nothing for a moment, such as when entering Picture-in-Picture. There is nothing to set.
 
 ### Ambient
 
