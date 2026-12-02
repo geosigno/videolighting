@@ -1,6 +1,7 @@
 import { saturate } from "../core/colors.js";
 import { acquire, type Effect } from "../core/effect.js";
 import { createBlurGlow, createGlow } from "../core/glow.js";
+import { createLayer } from "../core/layer.js";
 import type { EdgeColors } from "../core/sample.js";
 import { followCorners } from "./corners.js";
 
@@ -18,6 +19,11 @@ const pushed = (edges: EdgeColors): EdgeColors => ({
   right: edges.right.map(saturate),
   top: edges.top.map(saturate),
 });
+
+/** The video's rounded shape, from the corner variables `followCorners` writes. */
+const BACKING_RADIUS = ["top-left", "top-right", "bottom-right", "bottom-left"]
+  .map((corner) => `var(--vl-radius-${corner},0px)`)
+  .join(" ");
 
 export interface HaloOptions {
   /** `"natural"` only: radius of the blur, in px. Default 40. */
@@ -57,6 +63,16 @@ export const halo: Effect<HaloOptions> = (source, element, options) => {
     watcher,
   } = acquire(source, element, options, true);
   const blurred = options?.variant === "natural";
+  // The video can paint nothing for a moment (entering Picture-in-Picture):
+  // the page then shows black, like the browser's own placeholder, not the
+  // halo. Created before the glow's layer so it comes after it in the DOM, and
+  // outside it so the natural variant's blur does not spread the black. Inset
+  // by 1px: a backing with the exact edge darkens the video's antialiased edge
+  // pixels (a dark line on sub-pixel positions).
+  const backing = createLayer(host);
+  backing.element.style.background = "#000";
+  backing.element.style.inset = "1px";
+  backing.element.style.borderRadius = BACKING_RADIUS;
   const glow = blurred ? createBlurGlow(host) : createGlow(host);
   const draw = (edges: EdgeColors) =>
     glow.update(blurred ? edges : pushed(edges));
@@ -70,7 +86,10 @@ export const halo: Effect<HaloOptions> = (source, element, options) => {
   if (options?.blur !== undefined) {
     glow.element.style.setProperty("--vl-blur", `${options.blur}px`);
   }
-  const stopCorners = followCorners(video, host, glow.element);
+  const stopCorners = followCorners(video, host, [
+    glow.element,
+    backing.element,
+  ]);
   if (options?.reach !== undefined) {
     glow.element.style.setProperty("--vl-reach", `${options.reach}px`);
   }
@@ -104,6 +123,7 @@ export const halo: Effect<HaloOptions> = (source, element, options) => {
     stopSamples();
     stopCorners();
     glow.destroy();
+    backing.destroy();
     release();
   };
 };

@@ -2,9 +2,9 @@
  * The halo's corners follow the rounded shape the eye sees on the video: its
  * own `border-radius`, else that of the first ancestor that clips it to a
  * rounded shape (a player's card with `overflow: hidden`). Each corner's radius
- * is written in px to `--vl-radius-*` on the halo's layer, where `glow.ts`
- * reads it. There is no setting to force a radius: the page's own shape is the
- * only source.
+ * is written in px to `--vl-radius-*` on the halo's layer and on its backing,
+ * where `glow.ts` and the backing's `border-radius` read it. There is no
+ * setting to force a radius: the page's own shape is the only source.
  */
 
 /** The corners, as CSS names them in `border-*-radius` and here in `--vl-radius-*`. */
@@ -48,7 +48,7 @@ function shapeOf(video: HTMLVideoElement, host: HTMLElement): HTMLElement {
 }
 
 /**
- * Keeps the corner radii of `layer` on those of the shape around `video`, with
+ * Keeps the corner radii of `layers` on those of the shape around `video`, with
  * no read per frame: the observer gives the first radii, then a resize (a
  * radius in `%`, a player that folds) or the end of a transition on the shape
  * gives the next ones. Returns the function that stops it.
@@ -56,12 +56,17 @@ function shapeOf(video: HTMLVideoElement, host: HTMLElement): HTMLElement {
 export function followCorners(
   video: HTMLVideoElement,
   host: HTMLElement,
-  layer: HTMLElement
+  layers: HTMLElement[]
 ): () => void {
   const shape = shapeOf(video, host);
   const round = () => {
     for (const [corner, radius] of radiiOf(shape).entries()) {
-      layer.style.setProperty(`--vl-radius-${CORNERS[corner]}`, `${radius}px`);
+      for (const layer of layers) {
+        layer.style.setProperty(
+          `--vl-radius-${CORNERS[corner]}`,
+          `${radius}px`
+        );
+      }
     }
   };
   // Transitions of the shape's children bubble up here: only its own count.

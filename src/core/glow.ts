@@ -120,10 +120,9 @@ const PATCH: Record<Corner, string> = {
 /**
  * The bands cover the straight parts of the edges: they start where the arcs
  * do (a corner's radius in from each end). The top and bottom bands also run under
- * the video, over half its height (more than any corner radius): with the
- * radius known that part is hidden by the video, and with no radius known a
- * rounded video shows the glow, not a hole, in its corners. The side bands stop
- * at the video's edge, so no two bands overlap.
+ * the video, over half its height: the halo's backing hides that part, and
+ * the natural variant's blur draws color from it at the edge. The side bands
+ * stop at the video's edge, so no two bands overlap.
  */
 function bandPosition(side: Side, inset: string): string {
   const depth = `calc(${REACH} + ${inset})`;

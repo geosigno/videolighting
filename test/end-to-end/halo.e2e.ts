@@ -204,8 +204,14 @@ test.describe("halo", () => {
       wrapper.style.borderRadius = "100px";
       await ended;
       const transitioned = read();
+      // The backing comes right after the halo layer and takes the same shape.
+      const backing = host.querySelector('[data-vl="halo"] + div');
+      const backingRadius = backing
+        ? getComputedStyle(backing).borderRadius
+        : "";
       stop();
       return {
+        backingRadius,
         eachCorner,
         notClipped,
         roundedVideo,
@@ -216,6 +222,7 @@ test.describe("halo", () => {
       };
     });
     expect(found).toEqual({
+      backingRadius: "100px",
       eachCorner: "27px 8px 0px 16px 27 8",
       notClipped: "0px 0px 0px 0px 0 0",
       roundedVideo: "24px 24px 24px 24px 24 24",
@@ -229,6 +236,16 @@ test.describe("halo", () => {
   test("layer is added and removed", async ({ page }) => {
     await open(page, { effects: ["halo"] });
     await expect(page.locator('[data-vl="halo"]')).toHaveCount(1);
+    await expect(page.locator('[data-vl="halo"] + div')).toHaveCount(1);
     await stopAndKeepHost(page, "halo");
+    // The backing has no data-vl: look for any layer left in the kept host.
+    expect(
+      await page.evaluate(
+        () =>
+          (window as unknown as { kept?: Element }).kept?.querySelectorAll(
+            '[aria-hidden="true"]'
+          ).length
+      )
+    ).toBe(0);
   });
 });
