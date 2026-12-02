@@ -142,9 +142,9 @@ function render() {
     "mode",
     "samples/s",
     "paints/s",
-    "écritures/s",
-    "paints avec ≥2 samples",
-    "samples écrasés",
+    "writes/s",
+    "paints with ≥2 samples",
+    "overwritten samples",
     "js ms/paint",
     "fps",
     "p95 ms",
@@ -196,13 +196,13 @@ byId("run").addEventListener("click", async () => {
   await video.play();
   for (let round = 0; round < ROUNDS; round += 1) {
     for (const mode of round % 2 === 0 ? MODES : [...MODES].reverse()) {
-      byId("progress").textContent = ` tour ${round + 1}/${ROUNDS} · ${mode}`;
+      byId("progress").textContent = ` round ${round + 1}/${ROUNDS} · ${mode}`;
       // biome-ignore lint/performance/noAwaitInLoops: modes must not overlap
       results[mode].push(await measure(mode));
       render();
     }
   }
-  byId("progress").textContent = " terminé";
+  byId("progress").textContent = " done";
 });
 
 render();

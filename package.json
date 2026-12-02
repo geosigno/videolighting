@@ -12,6 +12,10 @@
     "react",
     "canvas",
     "ambient-light",
+    "ambient-mode",
+    "video-glow",
+    "html5-video",
+    "videojs",
     "video-lighting",
     "theme",
     "typescript"

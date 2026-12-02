@@ -21,7 +21,7 @@ export async function copyText(
   button: HTMLElement,
   label: string
 ): Promise<void> {
-  let message = "Copié ✓";
+  let message = "Copied ✓";
   try {
     await navigator.clipboard.writeText(area.value);
   } catch {
@@ -29,7 +29,7 @@ export async function copyText(
     if (!legacyCopy(area)) {
       area.readOnly = false;
       area.setSelectionRange(0, area.value.length);
-      message = "Sélectionné : appuie longuement dessus puis « Copier »";
+      message = "Selected: long-press it, then tap Copy";
     }
   }
   button.textContent = message;

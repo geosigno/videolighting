@@ -529,27 +529,27 @@ OPT_VARIANTS.push(
 const COMPARE_PAIRS = [
   [
     "blobs-ctrl",
-    "D2 · Actuel : taches avec masque",
+    "D2 · Current: blobs with a mask",
     "A flat color under a fixed radial mask",
   ],
   [
     "blobs-gradient-vars",
-    "D2 · Proposé : taches en dégradé radial",
+    "D2 · Proposed: radial gradient blobs",
     "Same shape in one gradient: about 41 % less GPU",
   ],
   [
     "mosaic",
-    "D3 · Version de la page d'essai : 40 cellules, flou 36 px",
+    "D3 · Trial page version: 40 cells, blur 36 px",
     "The mosaic you saw and liked",
   ],
   [
     "mosaic-c8-24",
-    "D3 · Proposé : canvas 8 x 5, flou 24 px",
+    "D3 · Proposed: 8 x 5 canvas, blur 24 px",
     "Main thread -52 %, GPU -68 % in the measures",
   ],
   [
     "mosaic-c8-32",
-    "D3 · Variante plus floue : canvas 8 x 5, flou 32 px",
+    "D3 · Blurrier variant: 8 x 5 canvas, blur 32 px",
     "Softer, closer to the 40-cell version; a little more GPU",
   ],
 ] as const;

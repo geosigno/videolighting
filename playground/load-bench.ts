@@ -170,11 +170,11 @@ async function measure(): Promise<Row> {
 const rows: Row[] = [];
 
 const COLUMNS: [string, (row: Row) => string][] = [
-  ["vidéo fps", (r) => r.videoFramesPerSecond.toFixed(1)],
+  ["video fps", (r) => r.videoFramesPerSecond.toFixed(1)],
   ["samples/s", (r) => r.samplesPerSecond.toFixed(1)],
-  ["couverture", (r) => `${(r.coverage * 100).toFixed(0)} %`],
+  ["coverage", (r) => `${(r.coverage * 100).toFixed(0)} %`],
   [
-    "latence p50/p95/max ms",
+    "latency p50/p95/max ms",
     (r) =>
       `${r.latencyP50.toFixed(1)} / ${r.latencyP95.toFixed(1)} / ${r.latencyMax.toFixed(0)}`,
   ],
@@ -184,10 +184,10 @@ const COLUMNS: [string, (row: Row) => string][] = [
   ],
   ["paints/s", (r) => r.paintsPerSecond.toFixed(1)],
   ["paint p95 ms", (r) => r.paintP95.toFixed(1)],
-  ["js ms/écriture", (r) => r.jsMsPerWrite.toFixed(3)],
-  ["couleurs identiques", (r) => `${(r.identicalShare * 100).toFixed(0)} %`],
-  ["écritures évitées", (r) => String(r.skippedWrites)],
-  ["frames vidéo perdues", (r) => String(r.droppedVideoFrames)],
+  ["js ms/write", (r) => r.jsMsPerWrite.toFixed(3)],
+  ["identical colors", (r) => `${(r.identicalShare * 100).toFixed(0)} %`],
+  ["skipped writes", (r) => String(r.skippedWrites)],
+  ["dropped video frames", (r) => String(r.droppedVideoFrames)],
 ];
 
 function render() {
@@ -232,12 +232,12 @@ function render() {
 byId("run").addEventListener("click", async () => {
   await video.play();
   for (let round = 0; round < ROUNDS; round += 1) {
-    byId("progress").textContent = ` tour ${round + 1}/${ROUNDS}`;
+    byId("progress").textContent = ` round ${round + 1}/${ROUNDS}`;
     // biome-ignore lint/performance/noAwaitInLoops: rounds are sequential
     rows.push(await measure());
     render();
   }
-  byId("progress").textContent = " terminé";
+  byId("progress").textContent = " done";
 });
 
 render();

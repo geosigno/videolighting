@@ -126,11 +126,11 @@ async function blobVideo(url: string): Promise<Prepared> {
 async function mediaSourceVideo(url: string): Promise<Preparation> {
   if (typeof MediaSource === "undefined") {
     return {
-      skip: "MediaSource indisponible (iPhone avant iOS 17.1 : ManagedMediaSource non géré par ce test)",
+      skip: "MediaSource unavailable (iPhone before iOS 17.1: ManagedMediaSource is not handled by this test)",
     };
   }
   if (!MediaSource.isTypeSupported(H264_CODEC)) {
-    return { skip: `codec non supporté en MediaSource : ${H264_CODEC}` };
+    return { skip: `codec not supported in MediaSource: ${H264_CODEC}` };
   }
   const source = new MediaSource();
   const objectUrl = URL.createObjectURL(source);
@@ -146,7 +146,7 @@ async function mediaSourceVideo(url: string): Promise<Preparation> {
 
 export function hlsJsVideo(url: string): Preparation {
   if (!Hls.isSupported()) {
-    return { skip: "hls.js non supporté (pas de MediaSource)" };
+    return { skip: "hls.js not supported (no MediaSource)" };
   }
   const video = makeVideo();
   const hls = new Hls();
@@ -167,7 +167,7 @@ export function nativeHlsVideo(
 ): Preparation {
   const video = makeVideo(crossOrigin);
   if (!video.canPlayType(HLS_MIME)) {
-    return { skip: "HLS natif non supporté ici (normal hors Safari)" };
+    return { skip: "native HLS not supported here (expected outside Safari)" };
   }
   video.src = url;
   return { video };
@@ -208,7 +208,7 @@ function streamVideo(): Prepared {
 /** Encrypted mp4 played through EME with the browser's ClearKey implementation. */
 function emeVideo(url: string): Preparation {
   if (!navigator.requestMediaKeySystemAccess) {
-    return { skip: "EME indisponible" };
+    return { skip: "EME unavailable" };
   }
   const video = makeVideo();
   let problem: string | undefined;
@@ -243,7 +243,7 @@ function emeVideo(url: string): Preparation {
         await session.generateRequest(event.initDataType, event.initData);
       }
     } catch (error) {
-      problem = `EME : ${error instanceof Error ? error.message : String(error)}`;
+      problem = `EME: ${error instanceof Error ? error.message : String(error)}`;
     }
   });
   video.src = url;
@@ -253,194 +253,194 @@ function emeVideo(url: string): Preparation {
 export const CASES: CompatCase[] = [
   // --- Plain <video src> ---------------------------------------------------
   {
-    detail: "Le cas le plus simple : fichier servi par le même site.",
+    detail: "The simplest case: a file served by the same site.",
     expect: "readable",
-    group: "Fichier <video src>",
+    group: "<video src> file",
     id: "same-mp4",
     prepare: (urls) => plain(`${urls.same}${MP4}`),
-    title: "Même origine, mp4",
+    title: "Same origin, mp4",
   },
   {
     detail:
-      "VP9. Safari a eu un bug qui traite tout WebM comme non lisible (WebKit 307812).",
+      "VP9. Safari had a bug that treats every WebM as unreadable (WebKit 307812).",
     expect: "readable",
-    group: "Fichier <video src>",
+    group: "<video src> file",
     id: "same-webm",
     prepare: (urls) => plain(`${urls.same}${WEBM}`),
-    title: "Même origine, WebM",
+    title: "Same origin, WebM",
   },
   {
-    detail: "Fichier téléchargé par fetch puis joué depuis une URL blob:.",
+    detail: "File downloaded with fetch, then played from a blob: URL.",
     expect: "readable",
-    group: "Fichier <video src>",
+    group: "<video src> file",
     id: "same-blob",
     prepare: (urls) => blobVideo(`${urls.same}${MP4}`),
-    title: "Même origine, blob:",
+    title: "Same origin, blob:",
   },
   {
     detail:
-      "Autre origine, aucun en-tête CORS, pas d'attribut crossorigin. C'est le mur.",
+      "Other origin, no CORS header, no crossorigin attribute. This is the wall.",
     expect: "blocked",
-    group: "Fichier <video src>",
+    group: "<video src> file",
     id: "x-nocors",
     prepare: (urls) => plain(`${urls.noCors}${MP4}`),
-    title: "Autre origine, SANS CORS",
+    title: "Other origin, NO CORS",
   },
   {
     detail:
-      "Serveur avec CORS + attribut crossorigin=anonymous : le cas propre.",
+      "Server with CORS + crossorigin=anonymous attribute: the clean case.",
     expect: "readable",
-    group: "Fichier <video src>",
+    group: "<video src> file",
     id: "x-cors-attr",
     prepare: (urls) => plain(`${urls.cors}${MP4}`, "anonymous"),
-    title: "Autre origine, CORS + crossorigin",
+    title: "Other origin, CORS + crossorigin",
   },
   {
     detail:
-      "Le serveur envoie CORS mais l'intégrateur a oublié l'attribut : la requête reste no-cors, donc bloqué.",
+      "The server sends CORS but the integrator forgot the attribute: the request stays no-cors, so it is blocked.",
     expect: "blocked",
-    group: "Fichier <video src>",
+    group: "<video src> file",
     id: "x-cors-noattr",
     prepare: (urls) => plain(`${urls.cors}${MP4}`),
-    title: "Autre origine, CORS mais SANS l'attribut",
+    title: "Other origin, CORS but NO attribute",
   },
   {
     detail:
-      "Piège : l'attribut seul, sans CORS côté serveur, empêche la vidéo de charger.",
+      "Trap: the attribute alone, without CORS on the server, keeps the video from loading.",
     expect: "noplay",
-    group: "Fichier <video src>",
+    group: "<video src> file",
     id: "x-nocors-attr",
     prepare: (urls) => plain(`${urls.noCors}${MP4}`, "anonymous"),
-    title: "Autre origine, attribut SANS CORS serveur",
+    title: "Other origin, attribute but NO server CORS",
   },
   {
     afterReady: seekToThreeSeconds,
-    detail: "Un déplacement dans la vidéo déclenche des requêtes Range (206).",
+    detail: "Seeking in the video triggers Range requests (206).",
     expect: "readable",
-    group: "Fichier <video src>",
+    group: "<video src> file",
     id: "x-cors-seek",
     prepare: (urls) => plain(`${urls.cors}${MP4}`, "anonymous"),
-    title: "CORS + déplacement (Range)",
+    title: "CORS + seek (Range)",
   },
   {
     afterReady: seekToThreeSeconds,
     detail:
-      "CDN mal configuré : CORS sur les réponses 200 mais pas sur les 206. Observé dans Chrome : la vidéo ne joue plus du tout (les lectures utilisent des requêtes Range).",
+      "Misconfigured CDN: CORS on 200 responses but not on 206. Observed in Chrome: the video no longer plays at all (playback uses Range requests).",
     expect: "noplay",
-    group: "Fichier <video src>",
+    group: "<video src> file",
     id: "x-cors206-missing",
     prepare: (urls) => plain(`${urls.corsNoRange}${MP4}`, "anonymous"),
-    title: "CORS absent sur les réponses 206",
+    title: "CORS missing on 206 responses",
   },
 
   // --- MediaSource and players ---------------------------------------------
   {
     detail:
-      "Segments récupérés par fetch avec CORS puis ajoutés à un MediaSource, comme hls.js.",
+      "Segments fetched with CORS, then appended to a MediaSource, like hls.js.",
     expect: "readable",
-    group: "MediaSource et players",
+    group: "MediaSource and players",
     id: "mse-cors",
     prepare: (urls) => mediaSourceVideo(`${urls.cors}${FRAGMENTED}`),
-    title: "MediaSource maison, segments CORS",
+    title: "Hand-made MediaSource, CORS segments",
   },
   {
-    detail: "hls.js, playlist et segments du même site.",
+    detail: "hls.js, playlist and segments from the same site.",
     expect: "readable",
-    group: "MediaSource et players",
+    group: "MediaSource and players",
     id: "hlsjs-same",
     prepare: (urls) => hlsJsVideo(`${urls.same}${HLS_PLAYLIST}`),
-    title: "hls.js, même origine",
+    title: "hls.js, same origin",
   },
   {
-    detail: "hls.js, playlist et segments sur un autre domaine avec CORS.",
+    detail: "hls.js, playlist and segments on another domain with CORS.",
     expect: "readable",
-    group: "MediaSource et players",
+    group: "MediaSource and players",
     id: "hlsjs-cors",
     prepare: (urls) => hlsJsVideo(`${urls.cors}${HLS_PLAYLIST}`),
-    title: "hls.js, autre origine + CORS",
+    title: "hls.js, other origin + CORS",
   },
   {
-    detail: "hls.js ne peut même pas lire les segments sans CORS.",
+    detail: "hls.js cannot even read the segments without CORS.",
     expect: "noplay",
-    group: "MediaSource et players",
+    group: "MediaSource and players",
     id: "hlsjs-nocors",
     prepare: (urls) => hlsJsVideo(`${urls.noCors}${HLS_PLAYLIST}`),
-    title: "hls.js, autre origine SANS CORS",
+    title: "hls.js, other origin, NO CORS",
   },
   {
     detail:
-      "Le moteur du navigateur lit le HLS lui-même (Safari, iOS, et Chrome récent). Observé lisible dans Chrome ; à comparer sur Safari.",
+      "The browser's engine reads the HLS itself (Safari, iOS, and recent Chrome). Observed readable in Chrome; to compare on Safari.",
     expect: "readable",
-    group: "MediaSource et players",
+    group: "MediaSource and players",
     id: "native-hls-same",
     prepare: (urls) => nativeHlsVideo(`${urls.same}${HLS_PLAYLIST}`),
-    title: "HLS natif, même origine",
+    title: "Native HLS, same origin",
   },
   {
     detail:
-      "HLS natif, autre domaine avec CORS et attribut. Observé lisible dans Chrome ; à comparer sur Safari.",
+      "Native HLS, other domain with CORS and the attribute. Observed readable in Chrome; to compare on Safari.",
     expect: "readable",
-    group: "MediaSource et players",
+    group: "MediaSource and players",
     id: "native-hls-cors",
     prepare: (urls) =>
       nativeHlsVideo(`${urls.cors}${HLS_PLAYLIST}`, "anonymous"),
-    title: "HLS natif, autre origine + CORS + attribut",
+    title: "Native HLS, other origin + CORS + attribute",
   },
   {
     detail:
-      "HLS natif, autre domaine sans CORS : le cas iPhone le plus courant. Observé bloqué dans Chrome ; à comparer sur Safari.",
+      "Native HLS, other domain without CORS: the most common iPhone case. Observed blocked in Chrome; to compare on Safari.",
     expect: "blocked",
-    group: "MediaSource et players",
+    group: "MediaSource and players",
     id: "native-hls-nocors",
     prepare: (urls) => nativeHlsVideo(`${urls.noCors}${HLS_PLAYLIST}`),
-    title: "HLS natif, autre origine SANS CORS",
+    title: "Native HLS, other origin, NO CORS",
   },
 
   // --- Other sources -------------------------------------------------------
   {
-    detail: "Flux généré (srcObject), comme un live ou une webcam.",
+    detail: "Generated stream (srcObject), like a live stream or a webcam.",
     expect: "readable",
-    group: "Autres sources",
+    group: "Other sources",
     id: "stream",
     prepare: () => streamVideo(),
     title: "MediaStream (srcObject)",
   },
   {
     detail:
-      "Cas NON CONCLUANT : le fichier chiffré de test ne se décode pas dans Chrome (erreur de décodage), probablement un défaut de sa génération avec ffmpeg. Il ne représente de toute façon ni Widevine ni FairPlay, qui restent non testés.",
+      "INCONCLUSIVE case: the encrypted test file does not decode in Chrome (decode error), probably a flaw in how ffmpeg generated it. In any case it represents neither Widevine nor FairPlay, which remain untested.",
     expect: "unknown",
-    group: "Autres sources",
+    group: "Other sources",
     id: "eme-clearkey",
     prepare: (urls) => emeVideo(`${urls.same}${ENCRYPTED}`),
-    title: "Vidéo chiffrée (EME ClearKey)",
+    title: "Encrypted video (EME ClearKey)",
   },
 
   // --- Real-world source: the Video.js 10 demo stream (Mux) -----------------
   {
     detail:
-      "Flux HLS réel de la démo Video.js 10, hébergé par Mux (la playlist envoie access-control-allow-origin: *). Nécessite internet. Observé lisible dans Chrome.",
+      "Real HLS stream of the Video.js 10 demo, hosted by Mux (the playlist sends access-control-allow-origin: *). Needs internet. Observed readable in Chrome.",
     expect: "readable",
-    group: "Source réelle : démo Video.js 10 (Mux)",
+    group: "Real source: Video.js 10 demo (Mux)",
     id: "mux-hlsjs",
     prepare: () => hlsJsVideo(MUX_URL),
-    title: "Mux via hls.js",
+    title: "Mux through hls.js",
   },
   {
     detail:
-      "Le même flux en HLS natif, sans attribut crossorigin. Observé dans Chrome : refus de lecture (MediaError 4), cause non élucidée. Sur Safari (iPhone 16e, 27.2) : la vidéo joue mais ses images sont illisibles (SecurityError, vidéo « tainted »).",
+      "The same stream in native HLS, without the crossorigin attribute. Observed in Chrome: playback refused (MediaError 4), cause unknown. On Safari (iPhone 16e, 27.2): the video plays but its frames are unreadable (SecurityError, tainted video).",
     expect: "noplay",
-    group: "Source réelle : démo Video.js 10 (Mux)",
+    group: "Real source: Video.js 10 demo (Mux)",
     id: "mux-native",
     prepare: () => nativeHlsVideo(MUX_URL),
-    title: "Mux en HLS natif, sans attribut",
+    title: "Mux in native HLS, no attribute",
   },
   {
     detail:
-      "Le même flux en HLS natif avec crossorigin=anonymous, comme le ferait un intégrateur. Observé lisible dans Chrome (la qualité monte jusqu'à 4K).",
+      "The same stream in native HLS with crossorigin=anonymous, as an integrator would write it. Observed readable in Chrome (the quality goes up to 4K).",
     expect: "readable",
-    group: "Source réelle : démo Video.js 10 (Mux)",
+    group: "Real source: Video.js 10 demo (Mux)",
     id: "mux-native-attr",
     prepare: () => nativeHlsVideo(MUX_URL, "anonymous"),
-    title: "Mux en HLS natif, avec crossorigin",
+    title: "Mux in native HLS, with crossorigin",
   },
 ];

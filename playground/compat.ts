@@ -56,26 +56,26 @@ const URLS: Urls = {
 };
 
 const KIND_LABEL: Record<Kind, string> = {
-  black: "⚫ lisible mais noir",
-  blocked: "⛔ bloqué",
-  error: "💥 erreur (pas de sécurité)",
-  noplay: "❌ ne joue pas",
-  readable: "✅ lisible",
-  timeout: "⏱ pas de couleurs",
+  black: "⚫ readable but black",
+  blocked: "⛔ blocked",
+  error: "💥 error (not a security error)",
+  noplay: "❌ does not play",
+  readable: "✅ readable",
+  timeout: "⏱ no colors",
 };
 
 const EXPECT_LABEL: Record<Expect, string> = {
-  blocked: "bloqué",
-  noplay: "ne joue pas",
-  readable: "lisible",
-  unknown: "à observer",
+  blocked: "blocked",
+  noplay: "does not play",
+  readable: "readable",
+  unknown: "to observe",
 };
 
 const VERDICT_LABEL: Record<Verdict, string> = {
-  match: "✅ conforme",
-  mismatch: "❗ écart",
-  observe: "👀 à observer",
-  skipped: "⏭ ignoré",
+  match: "✅ as expected",
+  mismatch: "❗ mismatch",
+  observe: "👀 to observe",
+  skipped: "⏭ skipped",
 };
 
 const KIND_FOR_EXPECT: Record<Exclude<Expect, "unknown">, Kind> = {
@@ -141,13 +141,13 @@ function percentile(values: number[], fraction: number): number {
 
 /** First sample (cold start) reported apart from the following ones (steady state). */
 function steadyDetail(first: SampleCost, rest: SampleCost[]): string {
-  const head = `1er échantillon : main ${first.mainMs.toFixed(2)} ms, latence ${first.latencyMs.toFixed(1)} ms`;
+  const head = `first sample: main ${first.mainMs.toFixed(2)} ms, latency ${first.latencyMs.toFixed(1)} ms`;
   if (rest.length === 0) {
     return head;
   }
   const main = rest.map((cost) => cost.mainMs);
   const latency = rest.map((cost) => cost.latencyMs);
-  return `${head} · puis n=${rest.length} : main médiane ${percentile(main, 0.5).toFixed(2)} ms (p95 ${percentile(main, 0.95).toFixed(2)}), latence médiane ${percentile(latency, 0.5).toFixed(1)} ms`;
+  return `${head} · then n=${rest.length}: main median ${percentile(main, 0.5).toFixed(2)} ms (p95 ${percentile(main, 0.95).toFixed(2)}), latency median ${percentile(latency, 0.5).toFixed(1)} ms`;
 }
 
 /**
@@ -178,7 +178,7 @@ function probe(video: HTMLVideoElement, engine: Engine): Promise<Probe> {
       }
     };
     const timer = setTimeout(
-      () => finish({ detail: "aucune couleur en 4 s", kind: "timeout" }),
+      () => finish({ detail: "no colors in 4 s", kind: "timeout" }),
       PROBE_TIMEOUT_MS
     );
 
@@ -283,7 +283,7 @@ async function runCase(testCase: CompatCase, row: Row) {
   }
   if ("failure" in prepared) {
     const failed: Probe = {
-      detail: `préparation impossible : ${prepared.failure}`,
+      detail: `could not prepare: ${prepared.failure}`,
       kind: "noplay",
     };
     record(testCase, row, failed, failed);
@@ -341,7 +341,7 @@ function buildTable() {
     const worker = element("td");
     const verdict = element("td", "verdict", "—");
     const action = element("td");
-    const run = element("button", "", "Lancer");
+    const run = element("button", "", "Run");
     run.type = "button";
     action.append(run);
     tr.append(title, expected, main, worker, verdict, action);
@@ -356,7 +356,7 @@ function buildTable() {
 // --- Environment and report ---------------------------------------------------
 
 async function detectFeatures(): Promise<Record<string, string>> {
-  const yes = (value: boolean) => (value ? "oui" : "non");
+  const yes = (value: boolean) => (value ? "yes" : "no");
   let clearKey = false;
   try {
     await navigator.requestMediaKeySystemAccess("org.w3.clearkey", [
@@ -373,9 +373,11 @@ async function detectFeatures(): Promise<Record<string, string>> {
   return {
     "ClearKey (EME)": yes(clearKey),
     createImageBitmap: yes("createImageBitmap" in window),
-    "HLS natif": yes(video.canPlayType("application/vnd.apple.mpegurl") !== ""),
     ManagedMediaSource: yes("ManagedMediaSource" in window),
     MediaSource: yes("MediaSource" in window),
+    "native HLS": yes(
+      video.canPlayType("application/vnd.apple.mpegurl") !== ""
+    ),
     OffscreenCanvas: yes("OffscreenCanvas" in window),
     requestVideoFrameCallback: yes("requestVideoFrameCallback" in video),
     "secure context": yes(window.isSecureContext),
@@ -425,7 +427,7 @@ async function runAll() {
   button.disabled = false;
 }
 
-const COPY_LABEL = "Copier le rapport";
+const COPY_LABEL = "Copy report";
 
 function copyReport() {
   return copyText(

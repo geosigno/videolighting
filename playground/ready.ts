@@ -15,7 +15,7 @@ export function mediaErrorReason(video: HTMLVideoElement): string | undefined {
   if (!error) {
     return;
   }
-  return `MediaError ${error.code}${error.message ? ` : ${error.message}` : ""}`;
+  return `MediaError ${error.code}${error.message ? `: ${error.message}` : ""}`;
 }
 
 /** readyState can be optimistic: wait until a frame was really presented. */
@@ -51,7 +51,7 @@ export function waitReady(
         clearInterval(timer);
         resolve({
           ok: false,
-          reason: failure ?? "aucune donnée vidéo (délai)",
+          reason: failure ?? "no video data (timeout)",
         });
       }
     }, POLL_MS);

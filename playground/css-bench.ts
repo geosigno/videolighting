@@ -34,44 +34,44 @@ const VARIANTS: Variant[] = [
   {
     create: createLegacyGlow,
     id: "legacy",
-    label: "Avant : 4 bandes floutées 60px + saturate + opacité de groupe",
+    label: "Before: 4 blurred bands 60px + saturate + group opacity",
     perf: true,
   },
   {
     create: (host) => createGlowWith(host, {}),
     id: "falloff",
-    label: "Nouveau : décroissance (exposant 2,5), sans flou",
+    label: "New: falloff (exponent 2.5), no blur",
     perf: true,
   },
   {
     create: (host) => createSingleMaskGlow(host),
     id: "single",
     label:
-      "Test : 1 seul élément, 1 masque (2 couches intersect), coins carrés",
+      "Test: 1 single element, 1 mask (2 intersect layers), square corners",
     perf: true,
   },
   {
     create: (host) => createGlowWith(host, { masks: false }),
     id: "falloff-nomask",
-    label: "Nouveau sans masques (mesure le coût des masques)",
+    label: "New without masks (measures the cost of the masks)",
     perf: true,
   },
   {
     create: (host) => createGlowWith(host, { corners: false }),
     id: "falloff-nocorners",
-    label: "Nouveau sans coins (mesure le coût des 4 taches radiales)",
+    label: "New without corners (measures the cost of the 4 radial patches)",
     perf: true,
   },
   {
     create: withLayerStyle({ willChange: "transform" }),
     id: "falloff-willchange",
-    label: "Nouveau + will-change: transform sur la couche",
+    label: "New + will-change: transform on the layer",
     perf: true,
   },
   {
     create: withLayerStyle({ contain: "layout style" }),
     id: "falloff-contain",
-    label: "Nouveau + contain: layout style sur la couche",
+    label: "New + contain: layout style on the layer",
     perf: true,
   },
   {
@@ -80,7 +80,7 @@ const VARIANTS: Variant[] = [
       willChange: "transform",
     }),
     id: "falloff-both",
-    label: "Nouveau + will-change: transform ET contain: layout style",
+    label: "New + will-change: transform AND contain: layout style",
     perf: true,
   },
   {
@@ -90,29 +90,29 @@ const VARIANTS: Variant[] = [
       return glow;
     },
     id: "blur-group",
-    label: "Halo natural : bandes + coins unis, sans masques, 1 flou 40px",
+    label: "Halo natural: bands + plain corners, no masks, 1 blur 40px",
     perf: true,
   },
   {
     create: (host) => createGlowWith(host, { blur: "8px" }),
     id: "falloff-blur8",
-    label: "Nouveau + flou 8px",
+    label: "New + blur 8px",
     perf: true,
   },
   {
     create: (host) => createGlowWith(host, { exponent: 1.5 }),
     id: "falloff-soft",
-    label: "Décroissance douce (exposant 1,5)",
+    label: "Soft falloff (exponent 1.5)",
   },
   {
     create: (host) => createGlowWith(host, { exponent: 4 }),
     id: "falloff-sharp",
-    label: "Décroissance concentrée (exposant 4)",
+    label: "Tight falloff (exponent 4)",
   },
   {
     create: (host) => createGlowWith(host, { blur: "24px" }),
     id: "falloff-blur24",
-    label: "Nouveau + flou 24px (mesuré : inutilisable, 2 glows max)",
+    label: "New + blur 24px (measured: unusable, 2 glows max)",
   },
 ];
 
@@ -135,7 +135,7 @@ const CALM_SHARE = 0.97;
 const MIN_FPS_SHARE = 0.92;
 /** ...and its slowest 5 % of frames stay within this multiple of the baseline's. */
 const MAX_P95_RATIO = 1.4;
-const COPY_LABEL = "Copier le rapport";
+const COPY_LABEL = "Copy report";
 
 /** samples[variantId][count] = one entry per round. */
 const samples: Record<string, Record<number, Sample[]>> = {};
@@ -263,7 +263,7 @@ async function measureRound(round: number) {
     samples[variant.id] ??= {};
     for (const count of COUNTS) {
       byId("progress").textContent =
-        `tour ${round + 1}/${ROUNDS} · ${variant.label} · ${count} glows`;
+        `round ${round + 1}/${ROUNDS} · ${variant.label} · ${count} glows`;
       // biome-ignore lint/performance/noAwaitInLoops: steps must run one after the other
       const sample = await measureStep(variant, count);
       samples[variant.id][count] ??= [];
@@ -304,8 +304,8 @@ function renderHead() {
   const head = byId("results-head");
   head.replaceChildren();
   for (const title of [
-    "Variante",
-    ...COUNTS.map((count) => `${count} glows empilés`),
+    "Variant",
+    ...COUNTS.map((count) => `${count} stacked glows`),
   ]) {
     const cell = document.createElement("th");
     cell.textContent = title;
@@ -318,7 +318,7 @@ function renderResults() {
   body.replaceChildren();
   const base = baselines.length > 0 ? baseline() : undefined;
   byId("baseline").textContent = base
-    ? `référence (page sans glow) : ${base.fps.toFixed(0)} fps, p95 ${base.p95.toFixed(1)} ms`
+    ? `baseline (page without glow): ${base.fps.toFixed(0)} fps, p95 ${base.p95.toFixed(1)} ms`
     : "";
   for (const variant of PERF_VARIANTS) {
     const row = document.createElement("tr");
@@ -348,7 +348,7 @@ function updateReport() {
       baseline: baselines.length > 0 ? baseline() : null,
       counts: COUNTS,
       date: new Date().toISOString(),
-      note: "glows empilés sur une même boîte, couleurs changeant à chaque frame ; chaque variante mesurée ROUNDS fois dans un ordre tournant ; un palier est tenu si TOUS les tours gardent le débit et le p95",
+      note: "glows stacked on the same box, colors changing on every frame; each variant measured ROUNDS times in a rotating order; a step is held if ALL rounds keep the frame rate and the p95",
       results: samples,
       rounds: ROUNDS,
       rule: { maxP95Ratio: MAX_P95_RATIO, minFpsShare: MIN_FPS_SHARE },
@@ -379,7 +379,7 @@ async function runAll() {
     renderResults();
   }
   byId("preview").style.visibility = "visible";
-  byId("progress").textContent = "terminé";
+  byId("progress").textContent = "done";
   button.disabled = false;
   running = false;
 }

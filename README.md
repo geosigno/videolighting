@@ -15,7 +15,15 @@ videolighting makes a page pick up the colors of the video it plays. It can put 
 player, paint the background behind it, or pass the colors to your CSS so your buttons match the
 picture. It has no dependencies and ships its own types. The React components are optional.
 
+<p align="center">
+  <a href="https://videolighting.geosigno.fr/">
+    <img alt="A video player with a glow around it that follows the colors of the picture" src="https://videolighting.geosigno.fr/media/demo.webp" width="760">
+  </a>
+</p>
+
 Demo and documentation: <https://videolighting.geosigno.fr/>
+
+If it is useful to you, a [star on GitHub](https://github.com/geosigno/videolighting) helps other developers find it.
 
 - [Install](#install) · [Quick start](#quick-start) · [Effects](#effects) · [Reading the colors yourself](#reading-the-colors-yourself)
 - [React](#react) · [CSS reference](#css-reference) · [CORS](#cors)
@@ -326,7 +334,7 @@ A few other cases can't work either:
 
 ### Errors
 
-Pass `onError` to any effect, hook option or provider to find out when reading fails:
+Pass `onError` to any effect, component, `watch` or provider to find out when reading fails:
 
 ```ts
 halo(video, undefined, {
@@ -392,7 +400,7 @@ When the user asked for reduced motion (`prefers-reduced-motion: reduce`):
 Frames are read in a Web Worker, through a `VideoFrame`, so the main thread only hands each frame
 over. The read times WebGL and a 2D canvas on the device and uses the faster one, and only switches
 to the other when it is at least 30% faster. It times them again if the video's size changes, if
-the device slows down, and every minute. If reading would take more than 10% of
+the device slows down or speeds up, and every minute. If reading would take more than 10% of
 the main thread's time, which can happen with the fallback engine on a slow device, frames are
 skipped rather than queued.
 
@@ -446,7 +454,7 @@ Each frame that is read is first shrunk to 256×144. A ring of colors is then re
 `"vibrant"` ambient, `watch`) uses five smoothed colors worked out from them: the average, the two
 that cover the most area, and the two most vivid.
 
-Versions follow [semver](https://semver.org). See the [changelog](./CHANGELOG.md).
+Versions follow [semver](https://semver.org). See the [releases](https://github.com/geosigno/videolighting/releases).
 
 ## Contributing
 

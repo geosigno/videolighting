@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1" name="viewport">
-    <title>Glow — benchmark requestAnimationFrame</title>
+    <title>Glow — requestAnimationFrame benchmark</title>
     <link href="/base.css" rel="stylesheet">
     <style>
     #player {
@@ -17,16 +17,15 @@
     </style>
   </head>
   <body class="glow-page">
-    <h1>Glow — écriture directe ou regroupée par requestAnimationFrame</h1>
+    <h1>Glow — direct write or write coalesced in requestAnimationFrame</h1>
     <p>
-      Compare deux façons d'appliquer les couleurs : écrire le style dès que
-      l'échantillon arrive, ou garder la dernière valeur et l'écrire une seule
-      fois par image dans un requestAnimationFrame. Chaque mode est mesuré
-      plusieurs fois, en alternance, sur le vrai pipeline (Worker + VideoFrame).
-      Paramètres d'URL :
+      Compares two ways to apply the colors: write the style as soon as the
+      sample arrives, or keep the latest value and write it once per frame in a
+      requestAnimationFrame. Each mode is measured several times, in turn, on
+      the real pipeline (Worker + VideoFrame). URL parameters:
       <code>?src=mire60.mp4&amp;glows=1&amp;rounds=3&amp;seconds=6</code>.
     </p>
-    <button id="run" type="button">Mesurer</button>
+    <button id="run" type="button">Measure</button>
     <span id="progress"></span>
     <div id="player">
       <video autoplay id="video" loop muted playsinline></video>

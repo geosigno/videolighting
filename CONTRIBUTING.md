@@ -40,8 +40,8 @@ CI leaves them out and runs Chromium and Firefox; run everything on the three en
 ## Releasing
 
 1. Run `bun run check`, `bun run typecheck`, `bun run test`, `bun run test:e2e`, `bun run lint:pkg` locally.
-2. Bump `version` in `package.json`, add the entry to `CHANGELOG.md`, commit and push.
-3. Publish a GitHub Release (tag `vX.Y.Z`): the `Release` workflow publishes to npm with provenance.
+2. Bump `version` in `package.json`, commit and push.
+3. Publish a GitHub Release (tag `vX.Y.Z`) with its notes: the `Release` workflow publishes to npm with provenance.
 
 ## Pull requests
 

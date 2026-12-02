@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1" name="viewport">
-    <title>Glow — matrice de compatibilité</title>
+    <title>Glow — compatibility matrix</title>
     <link href="/base.css" rel="stylesheet">
     <style>
     .controls {
@@ -92,28 +92,28 @@
     </style>
   </head>
   <body class="glow-page">
-    <h1>Matrice de compatibilité</h1>
+    <h1>Compatibility matrix</h1>
     <p>
-      Chaque ligne charge une source vidéo différente, demande des couleurs à la
-      vraie librairie (moteur thread principal puis Worker) et compare au
-      résultat attendu <strong>dans Chrome</strong>. Les lignes « à observer »
-      n'ont pas d'attendu : c'est ce qu'on veut découvrir. Les « autres origines
-      » sont les serveurs de <code>bun run servers</code>
-      (ports 5200, 5201, 5202). Pour tester sur un autre appareil : lancer
-      <code>HOST=0.0.0.0 bun run servers</code>, puis ouvrir cette page par
-      l'adresse IP de la machine.
+      Each row loads a different video source, asks the real library for colors
+      (main-thread engine, then Worker) and compares them with the expected
+      result <strong>in Chrome</strong>. The "to observe" rows have no expected
+      result: that is what we want to find out. The "other origins" are the
+      servers of <code>bun run servers</code>
+      (ports 5200, 5201, 5202). To test on another device: run
+      <code>HOST=0.0.0.0 bun run servers</code>, then open this page with the
+      machine's IP address.
     </p>
     <div class="controls">
-      <button id="run-all" type="button">Tout lancer</button>
-      <button id="copy" type="button">Copier le rapport</button>
+      <button id="run-all" type="button">Run all</button>
+      <button id="copy" type="button">Copy report</button>
     </div>
-    <pre id="env">détection…</pre>
+    <pre id="env">detecting…</pre>
     <table id="matrix">
       <thead>
         <tr>
-          <th>Cas</th>
-          <th>Attendu (Chrome)</th>
-          <th>Thread principal</th>
+          <th>Case</th>
+          <th>Expected (Chrome)</th>
+          <th>Main thread</th>
           <th>Worker</th>
           <th>Verdict</th>
           <th></th>
