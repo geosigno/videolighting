@@ -278,8 +278,8 @@ only apply while everything that reads this video is under the provider. A plain
 ### Hooks
 
 ```tsx
-function Title({ video }: { video: HTMLVideoElement | null }) {
-  const { vibrant } = useColors(video, { maxFps: 15 });
+function Title() {
+  const { vibrant } = useColors(); // under a LightingProvider: the provider's video
   return <h1 style={{ color: `rgb(${vibrant.primary.join(",")})` }}>…</h1>;
 }
 ```
