@@ -105,9 +105,8 @@ halo(video, undefined, { variant: "natural" });
 | Option | Default | |
 | --- | --- | --- |
 | `variant` | `"vibrant"` | `"vibrant"` or `"natural"`. See [Variants](#variants). |
-| `reach` | `140` | How far the bands reach from the video, in px. With `"natural"` it is how far the color goes before the blur spreads it, and the default is `20`. |
+| `reach` | `140` | How far the halo reaches from the video, in px. Both variants fade out over the same distance, and `0` draws nothing. |
 | `opacity` | `0.85` | Strength of the halo at the video's edge, from 0 to 1. |
-| `blur` | `40` | Radius of the blur, in px. Only used by `"natural"`. |
 
 The halo is redrawn on every frame that is read, with no smoothing. If the user asked for reduced
 motion, it is redrawn at most once a second. For a reach that isn't in px, set `--vl-reach` in CSS
@@ -130,12 +129,13 @@ A background in the video's colors.
 import { ambient } from "videolighting";
 
 ambient(video);
-ambient(video, undefined, { variant: "natural" });
+ambient(video, undefined, { variant: "natural", opacity: 0.5 });
 ```
 
 | Option | Default | |
 | --- | --- | --- |
 | `variant` | `"vibrant"` | `"vibrant"` or `"natural"`. See [Variants](#variants). |
+| `opacity` | `1` | Strength of the colors over the dark base, from 0 to 1. The base stays opaque, so the page never shows through. |
 | `animate` | `true` | Lets the blobs of `"vibrant"` drift. It is always off when the user asked for reduced motion. |
 
 The layer sits behind the video, over a dark base (`#101018`).
@@ -299,8 +299,7 @@ start after mount.
 | Name | Set on | Meaning |
 | --- | --- | --- |
 | `--video-primary`, `--video-secondary` | the element `theme` applies to | Colors that white text is readable on, ready to use as a `background`. |
-| `--vl-reach`, `--vl-opacity` | the halo layer | Reach and opacity of the halo. The `reach` and `opacity` options set them on the layer itself, which wins over a value set higher up. Set them on a parent when you need a length that isn't in px, such as `calc()`, `%` or `vw`. |
-| `--vl-blur` | the halo layer | Radius of the blur of the `"natural"` halo. The `blur` option sets it on the layer. |
+| `--vl-reach`, `--vl-opacity` | the halo layer | Reach and opacity of the halo. The `reach` and `opacity` options set them on the layer itself, which wins over a value set higher up. Set them on a parent when you need a length that isn't in px, such as `calc()`, `%` or `vw` (`%` only with `"vibrant"`: the blur of `"natural"` takes a length). |
 | `--vl-primary`, `--vl-secondary`, `--vl-mean` | the ambient layer | The colors of the blobs of the `"vibrant"` ambient. |
 
 Each layer is a `div` with `data-vl="halo"` or `data-vl="ambient"`, `aria-hidden="true"`,
