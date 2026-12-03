@@ -150,6 +150,42 @@ test.describe("ambient", () => {
     expect(swaps).toBe(0);
   });
 
+  test("opacity dims the colors, not the dark base, in both variants", async ({
+    page,
+  }) => {
+    await open(page, { effects: [] });
+    const found = await page.evaluate((selector) => {
+      const { glowApi } = window;
+      const video = document.querySelector<HTMLVideoElement>(selector);
+      if (!(glowApi && video)) {
+        return [];
+      }
+      return (["vibrant", "natural"] as const).map((variant) => {
+        const backdrop = document.createElement("div");
+        document.body.append(backdrop);
+        const stop = glowApi.ambient(video, backdrop, {
+          opacity: 0.3,
+          variant,
+        });
+        const layer = backdrop.querySelector<HTMLElement>(
+          '[data-vl="ambient"]'
+        );
+        const result = {
+          base: layer ? getComputedStyle(layer).opacity : "",
+          colors: [...(layer?.children ?? [])].map(
+            (child) => getComputedStyle(child).opacity
+          ),
+        };
+        stop();
+        return result;
+      });
+    }, VIDEO);
+    expect(found).toEqual([
+      { base: "1", colors: ["0.3", "0.3", "0.3"] },
+      { base: "1", colors: ["0.3"] },
+    ]);
+  });
+
   test("drifts when motion is allowed, and stays still with reduced motion or animate: false", async ({
     page,
   }) => {

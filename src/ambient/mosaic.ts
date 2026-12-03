@@ -55,9 +55,13 @@ function goalFor(edges: EdgeColors): Rgb[] {
  * the raw edge colors (`onSample`), smoothed here, one step per sample. It sets
  * no CSS variable: there is nothing to read from it but the picture.
  */
-export function mountMosaic(layer: Layer, watcher: Watcher): () => void {
+export function mountMosaic(
+  layer: Layer,
+  watcher: Watcher,
+  opacity = 1
+): () => void {
   const holder = document.createElement("div");
-  holder.style.cssText = `position:absolute;inset:-${OVERFLOW}`;
+  holder.style.cssText = `position:absolute;inset:-${OVERFLOW};opacity:${opacity}`;
   if (COMPOSITOR_HINTS) {
     holder.style.willChange = "transform";
   }

@@ -13,6 +13,11 @@ export interface AmbientOptions {
    */
   animate?: boolean;
   /**
+   * Strength of the colors over the dark base, 0 to 1. Default 1. Unlike a CSS
+   * `opacity` on the layer, the base stays opaque: the page does not show through.
+   */
+  opacity?: number;
+  /**
    * `"vibrant"` (default): three soft blobs in the picture's most vivid
    * colors, saturation pushed, drifting slowly. `"natural"`: a soft picture
    * of the video's surroundings, in its own colors. Not called `style`:
@@ -74,6 +79,7 @@ function mountBlobs(
   for (const blob of BLOBS) {
     const dot = document.createElement("div");
     dot.style.cssText = `position:absolute;${blob.place};width:85%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(${blob.color}),transparent)${HINT}`;
+    dot.style.opacity = String(options?.opacity ?? 1);
     layer.element.append(dot);
     if (!still) {
       dot.animate(
@@ -110,7 +116,7 @@ export const ambient: Effect<AmbientOptions> = (source, element, options) => {
   }
   const stop =
     options?.variant === "natural"
-      ? mountMosaic(layer, watcher)
+      ? mountMosaic(layer, watcher, options?.opacity)
       : mountBlobs(layer, watcher, options);
   return () => {
     stop();
