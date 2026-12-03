@@ -186,6 +186,26 @@ test.describe("ambient", () => {
     ]);
   });
 
+  test("the blobs drift only while the video plays", async ({ page }) => {
+    await open(page, { effects: ["ambient"] });
+    const states = (action: "pause" | "play") =>
+      page.evaluate(
+        async ({ act, selector }) => {
+          const video = document.querySelector<HTMLVideoElement>(selector);
+          await video?.[act]();
+          // The `pause` and `play` events come in a task after the call.
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          return document
+            .querySelector('[data-vl="ambient"]')
+            ?.getAnimations({ subtree: true })
+            .map((animation) => animation.playState);
+        },
+        { act: action, selector: VIDEO }
+      );
+    expect(await states("pause")).toEqual(["paused", "paused", "paused"]);
+    expect(await states("play")).toEqual(["running", "running", "running"]);
+  });
+
   test("drifts when motion is allowed, and stays still with reduced motion or animate: false", async ({
     page,
   }) => {

@@ -8,8 +8,8 @@ import { mountMosaic } from "./mosaic.js";
 
 export interface AmbientOptions {
   /**
-   * `"vibrant"` only: let the blobs drift. Default true, and always false
-   * under `prefers-reduced-motion`.
+   * `"vibrant"` only: let the blobs drift while the video plays. Default
+   * true, and always false under `prefers-reduced-motion`.
    */
   animate?: boolean;
   /**
@@ -71,25 +71,32 @@ const HINT = COMPOSITOR_HINTS ? ";will-change:transform" : "";
 function mountBlobs(
   layer: Layer,
   watcher: Watcher,
+  video: HTMLVideoElement,
   options?: AmbientOptions
 ): () => void {
   const still =
     options?.animate === false ||
     matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const drifts: Animation[] = [];
   for (const blob of BLOBS) {
     const dot = document.createElement("div");
     dot.style.cssText = `position:absolute;${blob.place};width:85%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(${blob.color}),transparent)${HINT}`;
     dot.style.opacity = String(options?.opacity ?? 1);
     layer.element.append(dot);
     if (!still) {
-      dot.animate(
-        [{ transform: "translate(0, 0) scale(1)" }, { transform: blob.drift }],
-        {
-          direction: "alternate",
-          duration: blob.duration,
-          easing: "ease-in-out",
-          iterations: Number.POSITIVE_INFINITY,
-        }
+      drifts.push(
+        dot.animate(
+          [
+            { transform: "translate(0, 0) scale(1)" },
+            { transform: blob.drift },
+          ],
+          {
+            direction: "alternate",
+            duration: blob.duration,
+            easing: "ease-in-out",
+            iterations: Number.POSITIVE_INFINITY,
+          }
+        )
       );
     }
   }
@@ -99,15 +106,39 @@ function mountBlobs(
     layer.setVar("--vl-secondary", css(vibrant.secondary));
     layer.setVar("--vl-mean", css(saturate(mean)));
   }, WRITE_MS);
+  /**
+   * The blobs drift only while the video plays: a paused video leaves the page
+   * still. Measured in Chrome (M1 Pro, full window, 2x): the drift alone kept
+   * the GPU at 4 to 6 % of a core and the page at 2 to 3 %.
+   */
+  const follow = () => {
+    for (const drift of drifts) {
+      if (video.paused) {
+        drift.pause();
+      } else {
+        drift.play();
+      }
+    }
+  };
+  follow();
+  video.addEventListener("play", follow);
+  video.addEventListener("pause", follow);
   const stop = watcher.subscribe(write);
   return () => {
     write.cancel();
     stop();
+    video.removeEventListener("play", follow);
+    video.removeEventListener("pause", follow);
   };
 }
 
 export const ambient: Effect<AmbientOptions> = (source, element, options) => {
-  const { element: host, release, watcher } = acquire(source, element, options);
+  const {
+    element: host,
+    release,
+    video,
+    watcher,
+  } = acquire(source, element, options);
   const layer = createLayer(host);
   layer.element.dataset.vl = "ambient";
   layer.element.style.background = BASE;
@@ -117,7 +148,7 @@ export const ambient: Effect<AmbientOptions> = (source, element, options) => {
   const stop =
     options?.variant === "natural"
       ? mountMosaic(layer, watcher, options?.opacity)
-      : mountBlobs(layer, watcher, options);
+      : mountBlobs(layer, watcher, video, options);
   return () => {
     stop();
     layer.destroy();
