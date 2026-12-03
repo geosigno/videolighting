@@ -37,3 +37,17 @@ ffmpeg -v error -y \
   -c:v libvpx-vp9 -b:v 1M -deadline realtime -cpu-used 8 -row-mt 1 -an "shift-360.webm"
 ls -la
 
+
+# flicker-360.webm: red on the left, blue on the right. Every 0.2 s the blue
+# turns a little more, then a little less vivid than the red (decoded: 231 and
+# 181 against 217), so the two vivid colors trade ranks on a near still picture.
+flicker() { # blue
+  echo "color=c=0x808080:s=640x360:r=25:d=0.2,drawbox=x=0:y=0:w=iw/2:h=ih:color=0xe60000:t=fill,drawbox=x=iw/2:y=0:w=iw/2:h=ih:color=$1:t=fill"
+}
+ffmpeg -v error -y \
+  -f lavfi -i "$(flicker 0x0000ff)" \
+  -f lavfi -i "$(flicker 0x0000d8)" \
+  -filter_complex "[0:v][1:v]concat=n=2:v=1:a=0,loop=loop=9:size=10,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" \
+  -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv \
+  -c:v libvpx-vp9 -b:v 1M -deadline realtime -cpu-used 8 -row-mt 1 -an "flicker-360.webm"
+ls -la

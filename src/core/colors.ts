@@ -215,7 +215,11 @@ export function palette(points: Rgb[], count = 2): Rgb[] {
     .map(({ c }) => c);
 }
 
-/** The two dominant colors keep their roles from one frame to the next. */
+/**
+ * Two colors keep their roles from one frame to the next: when two hues of a
+ * near still picture trade ranks, the effects would otherwise swap them back
+ * and forth.
+ */
 function keepOrder(previous: Rgb[], next: Rgb[]): Rgb[] {
   const [p0, p1] = previous;
   const [n0, n1] = next;
@@ -240,7 +244,8 @@ const whole = ([r, g, b]: Rgb): Rgb => [
  * The five colors a watcher aims at: the two dominant colors of the edges,
  * by area, kept in the same order as `previous`; the mean of the edges; then
  * the two most vivid colors of the picture, saturated (the dominant ones when
- * the picture has nothing vivid). A missing color falls back to `neutral`.
+ * the picture has nothing vivid), also kept in the same order. A missing
+ * color falls back to `neutral`.
  */
 export function pickGoal(
   edges: EdgeColors,
@@ -252,7 +257,10 @@ export function pickGoal(
     previous,
     palette(points, 2)
   );
-  const [vivid, other] = edges.vivid ?? [first, second];
+  const [vivid = first, other = second] = keepOrder(
+    previous.slice(3),
+    edges.vivid ?? [first, second]
+  );
   return [
     whole(first),
     whole(second),

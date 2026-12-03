@@ -117,6 +117,39 @@ test.describe("ambient", () => {
     expect(Math.min(...gaps)).toBeGreaterThan(25);
   });
 
+  test("blobs keep their color when two vivid hues trade places", async ({
+    page,
+  }) => {
+    // Red on the left, a blue that is a little more then a little less vivid
+    // than the red every 0.2 s: the picture barely moves, the blobs must not swap.
+    await open(page, { effects: ["ambient"], src: "/flicker-360.webm" });
+    const swaps = await page.evaluate(async () => {
+      const layer = document.querySelector<HTMLElement>('[data-vl="ambient"]');
+      const redLeads = () => {
+        const [r = 0, , b = 0] =
+          layer?.style
+            .getPropertyValue("--vl-primary")
+            .match(/\d+/gu)
+            ?.map(Number) ?? [];
+        return r > b;
+      };
+      let last = redLeads();
+      let count = 0;
+      const observer = new MutationObserver(() => {
+        const now = redLeads();
+        count += now === last ? 0 : 1;
+        last = now;
+      });
+      if (layer) {
+        observer.observe(layer, { attributeFilter: ["style"] });
+      }
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      observer.disconnect();
+      return count;
+    });
+    expect(swaps).toBe(0);
+  });
+
   test("drifts when motion is allowed, and stays still with reduced motion or animate: false", async ({
     page,
   }) => {
