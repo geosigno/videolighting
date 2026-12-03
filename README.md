@@ -136,7 +136,7 @@ ambient(video, undefined, { variant: "natural", opacity: 0.5 });
 | --- | --- | --- |
 | `variant` | `"vibrant"` | `"vibrant"` or `"natural"`. See [Variants](#variants). |
 | `opacity` | `1` | Strength of the colors over the dark base, from 0 to 1. The base stays opaque, so the page never shows through. |
-| `animate` | `true` | Lets the blobs of `"vibrant"` drift. It is always off when the user asked for reduced motion. |
+| `animate` | `true` | Lets the blobs of `"vibrant"` drift while the video plays. It is always off when the user asked for reduced motion. |
 
 The layer sits behind the video, over a dark base (`#101018`).
 
