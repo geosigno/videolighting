@@ -84,7 +84,7 @@ test.describe("halo", () => {
     expect(found).toEqual({ left: 200, opacity: "0.6" });
   });
 
-  test("the natural variant is one blurred layer, tuned by blur, reach and opacity", async ({
+  test("the natural variant is one blurred layer, sized by reach like the bands", async ({
     page,
   }) => {
     await open(page, { effects: [] });
@@ -97,7 +97,7 @@ test.describe("halo", () => {
       if (!(video && host && api)) {
         return;
       }
-      const read = (options: { blur?: number; reach?: number }) => {
+      const read = (options: { reach?: number }) => {
         const stop = api.halo(video, host, {
           ...options,
           variant: "natural",
@@ -105,9 +105,12 @@ test.describe("halo", () => {
         const layer = host.querySelector<HTMLElement>('[data-vl="halo"]');
         const style = layer ? getComputedStyle(layer) : undefined;
         const result = {
-          filter: style?.filter,
-          // The left band: the reach outside, twice the blur under the video.
-          left: layer?.children[3]?.getBoundingClientRect().width,
+          // Rounded: each engine keeps its own decimals.
+          blur: Math.round(Number.parseFloat(style?.filter.slice(5) ?? "")),
+          // The left band: a quarter of the reach outside, twice the blur under the video.
+          left: Math.round(
+            layer?.children[3]?.getBoundingClientRect().width ?? -1
+          ),
           opacity: style?.opacity,
           // No piece has a filter or a mask of its own.
           pieces: Array.from(layer?.children ?? []).filter((piece) => {
@@ -118,11 +121,13 @@ test.describe("halo", () => {
         stop();
         return result;
       };
-      return [read({}), read({ blur: 10, reach: 30 })];
+      return [read({}), read({ reach: 200 }), read({ reach: 0 })];
     });
     expect(found).toEqual([
-      { filter: "blur(40px)", left: 100, opacity: "0.85", pieces: 0 },
-      { filter: "blur(10px)", left: 50, opacity: "0.85", pieces: 0 },
+      { blur: 38, left: 111, opacity: "0.85", pieces: 0 },
+      { blur: 54, left: 158, opacity: "0.85", pieces: 0 },
+      // A reach of 0 draws nothing, as with the bands.
+      { blur: 0, left: 0, opacity: "0.85", pieces: 0 },
     ]);
   });
 

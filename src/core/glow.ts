@@ -73,6 +73,8 @@ export interface GlowConfig {
    * reach, and the layer takes `--vl-opacity`. What `blur` is made for.
    */
   masks?: boolean;
+  /** How far the pieces go from the video, a CSS length. Default `--vl-reach`. */
+  reach?: string;
   /** Lab only: stops used to draw the fade (default 10). */
   steps?: number;
 }
@@ -124,10 +126,10 @@ const PATCH: Record<Corner, string> = {
  * the natural variant's blur draws color from it at the edge. The side bands
  * stop at the video's edge, so no two bands overlap.
  */
-function bandPosition(side: Side, inset: string): string {
-  const depth = `calc(${REACH} + ${inset})`;
-  const deep = `calc(${REACH} + 50% + ${inset})`;
-  const outside = `calc(-1 * ${REACH})`;
+function bandPosition(side: Side, reach: string, inset: string): string {
+  const depth = `calc(${reach} + ${inset})`;
+  const deep = `calc(${reach} + 50% + ${inset})`;
+  const outside = `calc(-1 * ${reach})`;
   switch (side) {
     case "top":
       return `left:${RADIUS.topLeft};right:${RADIUS.topRight};top:${outside};height:${deep}`;
@@ -140,10 +142,10 @@ function bandPosition(side: Side, inset: string): string {
   }
 }
 
-/** Patches reach past the video's corner by `--vl-reach`, and cover the arc's square. */
-function cornerPosition(corner: Corner): string {
-  const outside = `calc(-1 * ${REACH})`;
-  const size = `width:calc(${REACH} + ${RADIUS[corner]});height:calc(${REACH} + ${RADIUS[corner]})`;
+/** Patches reach past the video's corner by `reach`, and cover the arc's square. */
+function cornerPosition(corner: Corner, reach: string): string {
+  const outside = `calc(-1 * ${reach})`;
+  const size = `width:calc(${reach} + ${RADIUS[corner]});height:calc(${reach} + ${RADIUS[corner]})`;
   switch (corner) {
     case "topLeft":
       return `left:${outside};top:${outside};${size}`;
@@ -255,6 +257,7 @@ export function createGlowWith(host: HTMLElement, config: GlowConfig): Glow {
     config.curve ?? ((distance) => falloffAlpha(distance, exponent));
   const steps = config.steps ?? CURVE_STEPS;
   const { blur } = config;
+  const reach = config.reach ?? REACH;
   const withMasks = config.masks ?? true;
   const withCorners = config.corners ?? true;
   // With a blur, the side bands must start further under the video.
@@ -283,7 +286,7 @@ export function createGlowWith(host: HTMLElement, config: GlowConfig): Glow {
     const masking = withMasks
       ? `;-webkit-mask-image:${mask};mask-image:${mask}`
       : "";
-    band.style.cssText = `position:absolute;${bandPosition(side, inset)}${masking}`;
+    band.style.cssText = `position:absolute;${bandPosition(side, reach, inset)}${masking}`;
     element.append(band);
     bands[side] = band;
   }
@@ -295,7 +298,7 @@ export function createGlowWith(host: HTMLElement, config: GlowConfig): Glow {
     const masking = withMasks
       ? `;-webkit-mask-image:${mask};mask-image:${mask}`
       : "";
-    patch.style.cssText = `position:absolute;${cornerPosition(corner)}${masking}`;
+    patch.style.cssText = `position:absolute;${cornerPosition(corner, reach)}${masking}`;
     element.append(patch);
     patches[corner] = patch;
   }
@@ -342,10 +345,22 @@ export function createGlow(host: HTMLElement): Glow {
 }
 
 /**
+ * Shares of `--vl-reach` for the blurred glow: plain color this far, then a
+ * blur of this radius. Measured in Chrome so the blurred glow fades like the
+ * bands of the same reach: half its strength at a quarter of the reach, a
+ * tenth at 0.6 of it, almost nothing at 0.8. A reach of 0 draws nothing.
+ */
+const PLAIN_SHARE = 0.25;
+const BLUR_SHARE = 0.27;
+
+/**
  * The blurred glow: the same bands and corners in plain color, softened by one
- * blur. `--vl-blur` (default 40px) is its radius, `--vl-reach` how far the
- * color goes before the blur, `--vl-opacity` the strength of the whole.
+ * blur, both sized from `--vl-reach`; `--vl-opacity` is the strength of the whole.
  */
 export function createBlurGlow(host: HTMLElement): Glow {
-  return createGlowWith(host, { blur: "var(--vl-blur, 40px)", masks: false });
+  return createGlowWith(host, {
+    blur: `calc(${REACH} * ${BLUR_SHARE})`,
+    masks: false,
+    reach: `calc(${REACH} * ${PLAIN_SHARE})`,
+  });
 }

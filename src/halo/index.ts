@@ -8,9 +8,6 @@ import { followCorners } from "./corners.js";
 /** Under `prefers-reduced-motion`, the halo changes at most this often (ms): no flicker. */
 const CALM_MS = 1000;
 
-/** How far the natural halo's color goes before the blur, when nothing sets it. */
-const BLUR_REACH = "20px";
-
 /** The same edges with every color's saturation pushed. */
 const pushed = (edges: EdgeColors): EdgeColors => ({
   ...edges,
@@ -26,14 +23,9 @@ const BACKING_RADIUS = ["top-left", "top-right", "bottom-right", "bottom-left"]
   .join(" ");
 
 export interface HaloOptions {
-  /** `"natural"` only: radius of the blur, in px. Default 40. */
-  blur?: number;
   /** Strength of the halo at the video's edge, 0 to 1. Default 0.85. */
   opacity?: number;
-  /**
-   * How far the bands reach from the video, in px. Default 140. With
-   * `"natural"`: how far the color goes before the blur spreads it, default 20.
-   */
+  /** How far the halo reaches from the video, in px. Default 140. */
   reach?: number;
   /**
    * `"vibrant"` (default): bands that fade with the distance, each color
@@ -47,8 +39,8 @@ export interface HaloOptions {
  * The glow around the video, in the colors of its edges: bands fading into
  * nothing (`"vibrant"`) or one blurred cloud (`"natural"`).
  * It draws every sampled frame as it comes (raw edge colors, no smoothing).
- * `reach`, `opacity` and `blur` set the CSS variables `--vl-reach`,
- * `--vl-opacity` and `--vl-blur` on its layer, which win over the same
+ * `reach` and `opacity` set the CSS variables `--vl-reach` and
+ * `--vl-opacity` on its layer, which win over the same
  * variables set higher up; use those for a length that is not in px. The
  * corners follow the rounded shape the eye sees: the video's `border-radius`,
  * else that of the first ancestor that clips it, read again when that element
@@ -77,15 +69,6 @@ export const halo: Effect<HaloOptions> = (source, element, options) => {
   const draw = (edges: EdgeColors) =>
     glow.update(blurred ? edges : pushed(edges));
   glow.element.dataset.vl = "halo";
-  if (
-    blurred &&
-    !getComputedStyle(glow.element).getPropertyValue("--vl-reach").trim()
-  ) {
-    glow.element.style.setProperty("--vl-reach", BLUR_REACH);
-  }
-  if (options?.blur !== undefined) {
-    glow.element.style.setProperty("--vl-blur", `${options.blur}px`);
-  }
   const stopCorners = followCorners(video, host, [
     glow.element,
     backing.element,
