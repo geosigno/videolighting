@@ -98,10 +98,18 @@ export function mountMosaic(
   let settleTimer: ReturnType<typeof setTimeout> | undefined;
   let settleFrame: number | undefined;
 
+  /** Each cell as a light, as `light` paints the halo: over black, the same color. */
   const paint = (colors: Rgb[]) => {
     colors.forEach(([r, g, b], index) => {
+      const strongest = Math.max(r, g, b, 1);
+      const scale = 255 / strongest;
       image.data.set(
-        [Math.round(r), Math.round(g), Math.round(b), 255],
+        [
+          Math.round(r * scale),
+          Math.round(g * scale),
+          Math.round(b * scale),
+          Math.round(strongest),
+        ],
         index * 4
       );
     });

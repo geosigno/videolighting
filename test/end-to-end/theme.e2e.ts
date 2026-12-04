@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { contrast } from "../../src/core/colors.js";
-import { channels, open, THEME_HOST, VIDEO } from "./helpers.js";
+import {
+  channels,
+  far,
+  open,
+  overBlack,
+  THEME_HOST,
+  VIDEO,
+} from "./helpers.js";
 
 /** The theme on the reference page: `--video-primary` / `--video-secondary` on an element. */
 test.describe("theme", () => {
@@ -41,17 +48,14 @@ test.describe("theme", () => {
       },
       [VIDEO, THEME_HOST] as const
     );
-    const read = async () => ({
-      shown: await channels(page, '[data-vl="ambient"]', "--vl-primary"),
-      themed: await channels(page, THEME_HOST, "--video-primary"),
-    });
-    await expect.poll(async () => (await read()).themed).toHaveLength(3);
-    await expect
-      .poll(async () => {
-        const { shown, themed } = await read();
-        return themed.join() === shown.join();
-      })
-      .toBe(true);
+    // The ambient paints its colors as lights: read over black, they are the
+    // video's own; rounding apart, the theme writes the same one.
+    const gap = async () =>
+      far(
+        await channels(page, THEME_HOST, "--video-primary"),
+        await overBlack(page, '[data-vl="ambient"]', "--vl-primary")
+      );
+    await expect.poll(gap).toBeLessThan(3);
   });
 
   // The variables are inherited: each write restyles everything under the

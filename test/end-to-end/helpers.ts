@@ -475,6 +475,25 @@ export async function channels(page: Page, selector: string, name: string) {
   );
 }
 
+/**
+ * A color painted as a light (`rgb(r g b / a)`, the ambient's variables) as it
+ * shows over black: its channels times its alpha, the video's own color.
+ */
+export async function overBlack(page: Page, selector: string, name: string) {
+  const [r = 0, g = 0, b = 0, a = 1] = await page.evaluate(
+    ({ name: variable, selector: query }) =>
+      (
+        document
+          .querySelector<HTMLElement>(query)
+          ?.style.getPropertyValue(variable) ?? ""
+      )
+        .match(/[\d.]+/gu)
+        ?.map(Number) ?? [],
+    { name, selector }
+  );
+  return [r * a, g * a, b * a];
+}
+
 /** In-page: the number of samples of the page video's read (-1: no read). */
 export const samplesOf = (page: Page) =>
   page.evaluate((selector) => {

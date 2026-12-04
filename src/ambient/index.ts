@@ -1,4 +1,4 @@
-import { css, saturate } from "../core/colors.js";
+import { light, saturate } from "../core/colors.js";
 import { acquire, type Effect } from "../core/effect.js";
 import { createLayer, type Layer } from "../core/layer.js";
 import { throttle } from "../core/throttle.js";
@@ -12,10 +12,7 @@ export interface AmbientOptions {
    * true, and always false under `prefers-reduced-motion`.
    */
   animate?: boolean;
-  /**
-   * Strength of the colors over the dark base, 0 to 1. Default 1. Unlike a CSS
-   * `opacity` on the layer, the base stays opaque: the page does not show through.
-   */
+  /** Strength of the colors, 0 to 1. Default 1. */
   opacity?: number;
   /**
    * `"vibrant"` (default): three soft blobs in the picture's most vivid
@@ -26,16 +23,15 @@ export interface AmbientOptions {
   variant?: "natural" | "vibrant";
 }
 
-/** Neutral dark base the blobs glow on. */
-const BASE = "#101018";
-
 /**
  * Three soft blobs in the video's vivid colors and its mean, saturation
  * pushed, drifting slowly, like a music player's background. The colors are CSS
  * custom properties on the layer (`--vl-primary`, `--vl-secondary`,
  * `--vl-mean`); each blob is one radial gradient from its color to
  * transparent. A gradient with no mask measured about 40 % less GPU than a flat
- * color under a fixed radial mask, for the same picture.
+ * color under a fixed radial mask, for the same picture. There is no base: the
+ * page shows under the blobs, and each color is painted as a light (`light`),
+ * so a dark color only tints a light page instead of darkening it.
  */
 const BLOBS = [
   {
@@ -102,9 +98,9 @@ function mountBlobs(
   }
 
   const write = throttle(({ mean, vibrant }: Colors) => {
-    layer.setVar("--vl-primary", css(vibrant.primary));
-    layer.setVar("--vl-secondary", css(vibrant.secondary));
-    layer.setVar("--vl-mean", css(saturate(mean)));
+    layer.setVar("--vl-primary", light(vibrant.primary));
+    layer.setVar("--vl-secondary", light(vibrant.secondary));
+    layer.setVar("--vl-mean", light(saturate(mean)));
   }, WRITE_MS);
   /**
    * The blobs drift only while the video plays: a paused video leaves the page
@@ -141,7 +137,6 @@ export const ambient: Effect<AmbientOptions> = (source, element, options) => {
   } = acquire(source, element, options);
   const layer = createLayer(host);
   layer.element.dataset.vl = "ambient";
-  layer.element.style.background = BASE;
   if (COMPOSITOR_HINTS) {
     layer.element.style.contain = "paint";
   }

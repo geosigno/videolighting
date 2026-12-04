@@ -1,13 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { saturate } from "../../src/core/colors.js";
-import {
-  channels,
-  far,
-  NEUTRAL,
-  open,
-  stopAndKeepHost,
-  VIDEO,
-} from "./helpers.js";
+import { far, open, overBlack, stopAndKeepHost, VIDEO } from "./helpers.js";
 
 /** The ambient background on the reference page, in both variants (vibrant: blobs, natural: mosaic). */
 
@@ -71,26 +64,17 @@ async function writesBetween(page: Page, from: number, to: number) {
 test.describe("ambient", () => {
   test("sets its colors", async ({ page }) => {
     await open(page, { effects: ["ambient"] });
-    // Off the neutral start color: the read has painted.
+    // The mean of the clip's edges: a bit of red, more green, little blue (red,
+    // green, yellow and blue strips), with the saturation of the vibrant
+    // variant. It is painted as a light: read as it shows over black.
     await expect
       .poll(async () =>
         far(
-          await channels(page, '[data-vl="ambient"]', "--vl-primary"),
-          NEUTRAL
+          await overBlack(page, '[data-vl="ambient"]', "--vl-mean"),
+          saturate([128, 152, 43])
         )
       )
-      .toBeGreaterThan(40);
-    // The mean of the clip's edges: a bit of red, more green, little blue (red,
-    // green, yellow and blue strips), with the saturation of the vibrant variant.
-    const [mr = 0, mg = 0, mb = 0] = await channels(
-      page,
-      '[data-vl="ambient"]',
-      "--vl-mean"
-    );
-    const [r, g, b] = saturate([128, 152, 43]);
-    expect(Math.abs(mr - r)).toBeLessThan(40);
-    expect(Math.abs(mg - g)).toBeLessThan(40);
-    expect(Math.abs(mb - b)).toBeLessThan(40);
+      .toBeLessThan(40);
   });
 
   // Each write repaints the three blobs: a soft color does not need the
@@ -150,7 +134,7 @@ test.describe("ambient", () => {
     expect(swaps).toBe(0);
   });
 
-  test("opacity dims the colors, not the dark base, in both variants", async ({
+  test("paints no base, and opacity dims its colors, in both variants", async ({
     page,
   }) => {
     await open(page, { effects: [] });
@@ -171,7 +155,8 @@ test.describe("ambient", () => {
           '[data-vl="ambient"]'
         );
         const result = {
-          base: layer ? getComputedStyle(layer).opacity : "",
+          // The page shows under the colors.
+          base: layer ? getComputedStyle(layer).backgroundColor : "",
           colors: [...(layer?.children ?? [])].map(
             (child) => getComputedStyle(child).opacity
           ),
@@ -181,8 +166,8 @@ test.describe("ambient", () => {
       });
     }, VIDEO);
     expect(found).toEqual([
-      { base: "1", colors: ["0.3", "0.3", "0.3"] },
-      { base: "1", colors: ["0.3"] },
+      { base: "rgba(0, 0, 0, 0)", colors: ["0.3", "0.3", "0.3"] },
+      { base: "rgba(0, 0, 0, 0)", colors: ["0.3"] },
     ]);
   });
 

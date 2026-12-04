@@ -1,9 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { saturate } from "../../src/core/colors.js";
+import { light, saturate } from "../../src/core/colors.js";
 import {
   ALL,
   CONTAINER,
-  channels,
   crashes,
   crossOriginClip,
   errors,
@@ -12,6 +11,7 @@ import {
   metrics,
   NEUTRAL,
   open,
+  overBlack,
   SECURITY_ERROR,
   samplesOf,
   VIDEO,
@@ -55,7 +55,7 @@ test.describe("all effects together", () => {
       )
       .toBeGreaterThanOrEqual(0.6);
     expect(
-      far(await channels(page, '[data-vl="ambient"]', "--vl-mean"), NEUTRAL)
+      far(await overBlack(page, '[data-vl="ambient"]', "--vl-mean"), NEUTRAL)
     ).toBeGreaterThan(40);
     const intermediates = await page.evaluate(
       async ([selector, target]) => {
@@ -66,10 +66,13 @@ test.describe("all effects together", () => {
         if (!(video && layer)) {
           return -1;
         }
-        const mean = () =>
-          (layer.style.getPropertyValue("--vl-mean").match(/\d+/gu) ?? []).map(
-            Number
-          );
+        // Painted as a light: read as it shows over black.
+        const mean = () => {
+          const [r = 0, g = 0, b = 0, a = 1] = (
+            layer.style.getPropertyValue("--vl-mean").match(/[\d.]+/gu) ?? []
+          ).map(Number);
+          return [r * a, g * a, b * a];
+        };
         const before = mean();
         // The quad clip's edges average to about (128, 152, 43), saturated by
         // the vibrant variant: far from shift's red.
@@ -262,7 +265,8 @@ test.describe("joining and failing", () => {
       [VIDEO, FRAME] as const
     );
     expect(out.primary.startsWith("rgb(")).toBe(true);
-    expect(out.primary).not.toBe("rgb(24 24 30)");
+    // Off the neutral start color, as the ambient paints it (a light).
+    expect(out.primary).not.toBe(light([24, 24, 30]));
     expect(out.band).toContain("linear-gradient");
   });
 
