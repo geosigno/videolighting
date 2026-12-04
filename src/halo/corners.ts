@@ -31,7 +31,9 @@ function radiiOf(element: HTMLElement): number[] {
 /**
  * The element whose rounded corners show on the video: the video when it is
  * rounded itself, else its first ancestor that clips it to a rounded shape. The
- * search stops at `host`: a clip from further up cuts the halo too.
+ * search stops at the first ancestor that holds `host` (`host` itself, or the
+ * parent shared with a halo placed next to the video): a clip from there up
+ * cuts the halo too.
  */
 function shapeOf(video: HTMLVideoElement, host: HTMLElement): HTMLElement {
   const rounded = (element: HTMLElement) =>
@@ -39,7 +41,11 @@ function shapeOf(video: HTMLVideoElement, host: HTMLElement): HTMLElement {
   if (rounded(video)) {
     return video;
   }
-  for (let a = video.parentElement; a && a !== host; a = a.parentElement) {
+  for (
+    let a = video.parentElement;
+    a && !a.contains(host);
+    a = a.parentElement
+  ) {
     if (getComputedStyle(a).overflowX !== "visible" && rounded(a)) {
       return a;
     }

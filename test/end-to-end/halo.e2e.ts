@@ -318,4 +318,40 @@ test.describe("halo", () => {
       expect(pixel).toEqual([255, 255, 255, 255]);
     });
   }
+  test("next to the video, the halo stops looking for corners at the parent they share", async ({
+    page,
+  }) => {
+    await open(page, { effects: [] });
+    const radius = await page.evaluate(async () => {
+      const video = document.querySelector<HTMLVideoElement>(
+        '[data-testid="video"]'
+      );
+      const api = window.glowApi;
+      if (!(video && api)) {
+        throw new Error("no video");
+      }
+      // A rounded card that clips both: the square video must keep square corners.
+      const card = document.createElement("div");
+      card.style.cssText =
+        "position:relative;width:480px;height:270px;overflow:hidden;border-radius:40px";
+      const glow = document.createElement("div");
+      glow.style.cssText = "position:absolute;inset:0";
+      const player = document.createElement("div");
+      player.style.cssText = "position:absolute;inset:0";
+      video.style.cssText = "display:block;width:480px;height:270px";
+      player.append(video);
+      card.append(glow, player);
+      document.body.append(card);
+      const stop = api.halo(video, glow);
+      await new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done))
+      );
+      const found = glow
+        .querySelector<HTMLElement>('[data-vl="halo"]')
+        ?.style.getPropertyValue("--vl-radius-top-left");
+      stop();
+      return found;
+    });
+    expect(radius).toBe("0px");
+  });
 });
