@@ -142,6 +142,14 @@ function bandPosition(side: Side, reach: string, inset: string): string {
   }
 }
 
+/** The patch's outer corner, as CSS names it in `border-*-radius`. */
+const OUTER: Record<Corner, string> = {
+  bottomLeft: "bottom-left",
+  bottomRight: "bottom-right",
+  topLeft: "top-left",
+  topRight: "top-right",
+};
+
 /** Patches reach past the video's corner by `reach`, and cover the arc's square. */
 function cornerPosition(corner: Corner, reach: string): string {
   const outside = `calc(-1 * ${reach})`;
@@ -295,9 +303,13 @@ export function createGlowWith(host: HTMLElement, config: GlowConfig): Glow {
   for (const corner of withCorners ? CORNERS : []) {
     const patch = document.createElement("div");
     const mask = cornerMask(corner, curve, steps);
+    // Without a mask, the patch is cut to a quarter disc around the arc's
+    // center: the rounded shape grown by the reach, so nothing shows in the
+    // square corner that the rounded video leaves empty (a reach of 0 draws
+    // nothing there).
     const masking = withMasks
       ? `;-webkit-mask-image:${mask};mask-image:${mask}`
-      : "";
+      : `;border-${OUTER[corner]}-radius:100%`;
     patch.style.cssText = `position:absolute;${cornerPosition(corner, reach)}${masking}`;
     element.append(patch);
     patches[corner] = patch;

@@ -253,4 +253,69 @@ test.describe("halo", () => {
       )
     ).toBe(0);
   });
+
+  /** The halo is a sibling placed behind the player, not its parent. */
+  for (const variant of ["natural", "vibrant"] as const) {
+    test(`reach 0 paints nothing in the corners of a rounded player next to the halo (${variant})`, async ({
+      page,
+    }) => {
+      await open(page, { effects: [] });
+      const box = await page.evaluate((chosen) => {
+        const video = document.querySelector<HTMLVideoElement>(
+          '[data-testid="video"]'
+        );
+        const api = window.glowApi;
+        if (!(video && api)) {
+          throw new Error("no video");
+        }
+        const stage = document.createElement("div");
+        stage.style.cssText =
+          "position:fixed;left:100px;top:100px;width:480px;height:270px;z-index:9999;isolation:isolate;background:#fff";
+        const glow = document.createElement("div");
+        glow.style.cssText =
+          "position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:32px";
+        const player = document.createElement("div");
+        player.style.cssText = "position:absolute;inset:0;z-index:1";
+        const rounded = document.createElement("div");
+        rounded.style.cssText =
+          "overflow:hidden;background:#000;border-radius:32px;height:270px";
+        const wrapper = document.createElement("div");
+        video.style.cssText = "display:block;width:480px;height:270px";
+        wrapper.append(video);
+        rounded.append(wrapper);
+        player.append(rounded);
+        stage.append(glow, player);
+        document.body.append(stage);
+        document.body.style.background = "#fff";
+        api.halo(video, glow, { opacity: 1, reach: 0, variant: chosen });
+        return stage.getBoundingClientRect().toJSON();
+      }, variant);
+      // Wait until the corner patches are painted: a blank pixel proves nothing before.
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () =>
+              document.querySelector<HTMLElement>(
+                '[data-vl="halo"] > div:last-child'
+              )?.style.backgroundColor
+          )
+        )
+        .toBeTruthy();
+      const shot = await page.screenshot({
+        clip: { height: 4, width: 4, x: box.x, y: box.y },
+      });
+      const pixel = await page.evaluate(async (data) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${data}`;
+        await image.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext("2d");
+        context?.drawImage(image, 0, 0);
+        return Array.from(context?.getImageData(1, 1, 1, 1).data ?? []);
+      }, shot.toString("base64"));
+      expect(pixel).toEqual([255, 255, 255, 255]);
+    });
+  }
 });
