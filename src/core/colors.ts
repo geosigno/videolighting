@@ -279,13 +279,20 @@ export interface Smoother {
   step: (goal: Rgb[], dtMs: number) => boolean;
 }
 
-const round = (rgb: Rgb) =>
-  `${Math.round(rgb[0])},${Math.round(rgb[1])},${Math.round(rgb[2])}`;
+/**
+ * Within half a level of `goal` on every channel. Not a comparison of rounded
+ * values: a goal that is a half (126.5) approached from below stalls at
+ * 126.49999999999997, which rounds the other way, and the loop never ends.
+ */
+const near = (color: Rgb, goal: Rgb) =>
+  Math.abs(color[0] - goal[0]) < 0.5 &&
+  Math.abs(color[1] - goal[1]) < 0.5 &&
+  Math.abs(color[2] - goal[2]) < 0.5;
 
 /**
  * Exponential smoothing with time constant `tauSeconds`. An exponential never
- * reaches its goal, so once every color rounds to the goal's, the goal itself
- * is taken and `step` reports `false` from then on: callers can stop their loop.
+ * reaches its goal, so once every color is within half a level of it, the goal
+ * itself is taken and `step` reports `false` from then on: callers can stop their loop.
  */
 export function createSmoother(tauSeconds: number, initial: Rgb[]): Smoother {
   const smoother: Smoother = {
@@ -294,9 +301,7 @@ export function createSmoother(tauSeconds: number, initial: Rgb[]): Smoother {
       smoother.colors = goal;
     },
     step: (goal, dtMs) => {
-      const settled = goal.every(
-        (g, i) => round(smoother.colors[i] ?? g) === round(g)
-      );
+      const settled = goal.every((g, i) => near(smoother.colors[i] ?? g, g));
       if (settled) {
         const exact = goal.every(
           (g, i) =>

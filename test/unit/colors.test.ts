@@ -66,4 +66,17 @@ describe("createSmoother", () => {
     expect(smoother.step(goal, 16)).toBe(false);
     expect(smoother.colors).toBe(settled);
   });
+
+  // The mosaic aims at halves (its cells average two edges): approached from
+  // below, 126.5 stalls at 126.49999999999997, which rounds the other way.
+  it("also stops on a goal that is a half", () => {
+    const half: Rgb[] = [[126.5, 126.5, 126.5]];
+    const smoother = createSmoother(0.12, [[0, 0, 0]]);
+    let steps = 0;
+    while (smoother.step(half, 16) && steps < 5000) {
+      steps += 1;
+    }
+    expect(steps).toBeLessThan(5000);
+    expect(smoother.colors).toEqual(half);
+  });
 });
