@@ -135,10 +135,13 @@ ambient(video, undefined, { variant: "natural", opacity: 0.5 });
 | Option | Default | |
 | --- | --- | --- |
 | `variant` | `"vibrant"` | `"vibrant"` or `"natural"`. See [Variants](#variants). |
-| `opacity` | `1` | Strength of the colors over the dark base, from 0 to 1. The base stays opaque, so the page never shows through. |
+| `opacity` | `1` | Strength of the colors, from 0 to 1. |
 | `animate` | `true` | Lets the blobs of `"vibrant"` drift while the video plays. It is always off when the user asked for reduced motion. |
 
-The layer sits behind the video, over a dark base (`#101018`).
+The layer sits behind the content of its element and has no background of its own: the page shows
+through it. Each color is painted as a light, as with the halo, so on a light page a dark color only
+leaves a faint tint. For the effect over a dark background, give the element one
+(`background: #101018`).
 
 ### Theme
 
@@ -300,7 +303,7 @@ start after mount.
 | --- | --- | --- |
 | `--video-primary`, `--video-secondary` | the element `theme` applies to | Colors that white text is readable on, ready to use as a `background`. |
 | `--vl-reach`, `--vl-opacity` | the halo layer | Reach and opacity of the halo. The `reach` and `opacity` options set them on the layer itself, which wins over a value set higher up. Set them on a parent when you need a length that isn't in px, such as `calc()`, `%` or `vw` (`%` only with `"vibrant"`: the blur of `"natural"` takes a length). |
-| `--vl-primary`, `--vl-secondary`, `--vl-mean` | the ambient layer | The colors of the blobs of the `"vibrant"` ambient. |
+| `--vl-primary`, `--vl-secondary`, `--vl-mean` | the ambient layer | The colors of the blobs of the `"vibrant"` ambient, painted as lights: translucent when dark. |
 
 Each layer is a `div` with `data-vl="halo"` or `data-vl="ambient"`, `aria-hidden="true"`,
 `pointer-events: none` and `position: absolute; inset: 0; z-index: -1`. It is inserted as the first
