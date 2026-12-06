@@ -277,10 +277,14 @@ export function createGlowWith(host: HTMLElement, config: GlowConfig): Glow {
   element.style.containerType = "size";
   if (blur) {
     element.style.filter = `blur(${blur})`;
-    // Its own compositing layer, so the blur is applied to the layer as a whole.
-    // Without it, Safari sometimes repaints only the area of the bands when the
-    // colors change: a sharp rectangle inside the blur of the previous frame.
-    element.style.willChange = "filter";
+    /**
+     * Safari repaints a changed band without the blur's margin when the layer
+     * is not composited: a sharp rectangle inside the blur of the previous
+     * frame (WebKit bug 322424). A 3D transform keeps the layer composited, so
+     * the blur is applied to it as a whole; `will-change: filter` did too, but
+     * Safari drops it under memory pressure or past its budget.
+     */
+    element.style.transform = "translateZ(0)";
   }
   if (!withMasks) {
     // The masks carry the opacity; without them the layer does.
