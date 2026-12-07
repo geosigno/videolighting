@@ -454,8 +454,8 @@ React 19 in the CI, and were checked by hand with React 18.3 before the release.
 Each frame that is read is first shrunk to 256×144. A ring of colors is then read along its edges:
 12 on the long sides by default (`points`), to a depth of 15% of the smaller side (`depth`). The
 `halo` and the `"natural"` ambient use these edge colors directly. The rest (`theme`, the
-`"vibrant"` ambient, `watch`) uses five smoothed colors worked out from them: the average, the two
-that cover the most area, and the two most vivid.
+`"vibrant"` ambient, `watch`) uses five smoothed colors: the average and the two that cover the
+most area along the edges, and the two most vivid anywhere in the picture.
 
 Versions follow [semver](https://semver.org). See the [releases](https://github.com/geosigno/videolighting/releases).
 
