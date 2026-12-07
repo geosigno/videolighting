@@ -1,6 +1,6 @@
 {
   "name": "videolighting",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Read the colors along the edges of a <video> and use them: halo, ambient background, theme variables.",
   "keywords": [
     "video",
