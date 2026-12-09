@@ -312,7 +312,7 @@ child of its element.
 While they run, `halo` and `ambient` change two things on the element they apply to, which is the
 video's parent by default:
 
-- It gets `position: relative` if it was `static`, and `isolation: isolate`, so the layer stays behind the element's content without going behind the element itself. Both are put back when the effect stops.
+- It gets `position: relative` if it was `static`, and `isolation: isolate`, so the layer stays behind the element's content without going behind the element itself. Both are put back when the effect stops, unless you changed them in the meantime.
 - The halo extends outside the element, so a parent with `overflow: hidden` clips it. Give the halo's element some room, or move the `overflow` further up.
 
 ## CORS
