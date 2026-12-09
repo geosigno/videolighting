@@ -193,6 +193,29 @@ test.describe("all effects together", () => {
     expect(results).toEqual([expected, expected]);
   });
 
+  test("keep the host styles the page changed while running", async ({
+    page,
+  }) => {
+    await open(page, { effects: [] });
+    const result = await page.evaluate((selector) => {
+      const { glowApi } = window;
+      const video = document.querySelector<HTMLVideoElement>(selector);
+      if (!(glowApi && video)) {
+        return "";
+      }
+      // A floating player that lands in the page while its halo is on.
+      const host = document.createElement("div");
+      host.style.position = "fixed";
+      document.body.append(host);
+      const stop = glowApi.halo(video, host);
+      host.style.position = "absolute";
+      host.style.isolation = "auto";
+      stop();
+      return `${host.style.position}|${host.style.isolation}`;
+    }, VIDEO);
+    expect(result).toBe("absolute|auto");
+  });
+
   test("stop sampling once every effect is stopped", async ({ page }) => {
     await open(page, { effects: ALL });
     await expect.poll(async () => (await metrics(page)).references).toBe(3);

@@ -1,8 +1,10 @@
 /**
  * The DOM layer every effect draws in: a pointer-transparent child of the host,
  * behind its content. Several layers can share one host: the host's `position`
- * and `isolation` are saved once, when the first layer arrives, and restored
- * when the last one leaves, whatever the order they are destroyed in.
+ * and `isolation` are changed once, when the first layer arrives, and given
+ * back when the last one leaves, whatever the order they are destroyed in.
+ * Only what the layer wrote is given back, and only if it is still there: a
+ * style the page changed in the meantime is the page's, and stays.
  */
 
 export interface Layer {
@@ -16,7 +18,8 @@ export interface Layer {
 interface HostState {
   count: number;
   isolation: string;
-  position: string;
+  /** The inline position before the layer, kept only when it forced `relative`. */
+  position?: string;
 }
 
 /** Writes CSS custom properties on an element, skipping any value already there. */
@@ -52,15 +55,13 @@ function acquireHost(host: HTMLElement) {
     known.count += 1;
     return;
   }
-  hosts.set(host, {
-    count: 1,
-    isolation: host.style.isolation,
-    position: host.style.position,
-  });
+  const state: HostState = { count: 1, isolation: host.style.isolation };
   if (getComputedStyle(host).position === "static") {
+    state.position = host.style.position;
     host.style.position = "relative";
   }
   host.style.isolation = "isolate";
+  hosts.set(host, state);
 }
 
 function releaseHost(host: HTMLElement) {
@@ -69,10 +70,15 @@ function releaseHost(host: HTMLElement) {
     return;
   }
   state.count -= 1;
-  if (state.count <= 0) {
+  if (state.count > 0) {
+    return;
+  }
+  hosts.delete(host);
+  if (host.style.isolation === "isolate") {
     host.style.isolation = state.isolation;
+  }
+  if (state.position !== undefined && host.style.position === "relative") {
     host.style.position = state.position;
-    hosts.delete(host);
   }
 }
 
