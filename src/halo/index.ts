@@ -2,6 +2,7 @@ import { saturate } from "../core/colors.js";
 import { acquire, type Effect } from "../core/effect.js";
 import { createBlurGlow, createGlow } from "../core/glow.js";
 import { createLayer } from "../core/layer.js";
+import { whileOnScreen } from "../core/on-screen.js";
 import type { EdgeColors } from "../core/sample.js";
 import { followCorners } from "./corners.js";
 
@@ -38,7 +39,8 @@ export interface HaloOptions {
 /**
  * The glow around the video, in the colors of its edges: bands fading into
  * nothing (`"vibrant"`) or one blurred cloud (`"natural"`).
- * It draws every sampled frame as it comes (raw edge colors, no smoothing).
+ * It draws every sampled frame as it comes (raw edge colors, no smoothing),
+ * and nothing while it is off screen.
  * `reach` and `opacity` set the CSS variables `--vl-reach` and
  * `--vl-opacity` on its layer, which win over the same
  * variables set higher up; use those for a length that is not in px. The
@@ -90,7 +92,7 @@ export const halo: Effect<HaloOptions> = (source, element, options) => {
       draw(latest);
     }
   };
-  const stopSamples = watcher.onSample((edges) => {
+  const onEdges = (edges: EdgeColors) => {
     if (!calm.matches) {
       draw(edges);
       return;
@@ -100,10 +102,13 @@ export const halo: Effect<HaloOptions> = (source, element, options) => {
       paint,
       Math.max(0, last + CALM_MS - performance.now())
     );
-  });
+  };
+  const seen = whileOnScreen(glow.element, onEdges);
+  const stopSamples = watcher.onSample(seen);
   return () => {
     clearTimeout(timer);
     stopSamples();
+    seen.stop();
     stopCorners();
     glow.destroy();
     backing.destroy();

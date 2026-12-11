@@ -1,5 +1,6 @@
 import { createSmoother } from "../core/colors.js";
 import type { Layer } from "../core/layer.js";
+import { whileOnScreen } from "../core/on-screen.js";
 import type { EdgeColors, Rgb } from "../core/sample.js";
 import type { Watcher } from "../core/watcher.js";
 import { COMPOSITOR_HINTS } from "./hints.js";
@@ -142,7 +143,7 @@ export function mountMosaic(
     }
   };
 
-  const stop = watcher.onSample((edges) => {
+  const onEdges = (edges: EdgeColors) => {
     goal = goalFor(edges);
     cancelSettle();
     if (smoother) {
@@ -153,10 +154,13 @@ export function mountMosaic(
       paint(smoother.colors);
     }
     settleTimer = setTimeout(settle, SETTLE_MS);
-  });
+  };
+  const seen = whileOnScreen(layer.element, onEdges);
+  const stop = watcher.onSample(seen);
 
   return () => {
     stop();
+    seen.stop();
     cancelSettle();
     resize.disconnect();
   };

@@ -1,6 +1,7 @@
 import { light, saturate } from "../core/colors.js";
 import { acquire, type Effect } from "../core/effect.js";
 import { createLayer, type Layer } from "../core/layer.js";
+import { whileOnScreen } from "../core/on-screen.js";
 import { throttle } from "../core/throttle.js";
 import type { Colors, Watcher } from "../core/watcher.js";
 import { COMPOSITOR_HINTS } from "./hints.js";
@@ -119,9 +120,11 @@ function mountBlobs(
   follow();
   video.addEventListener("play", follow);
   video.addEventListener("pause", follow);
-  const stop = watcher.subscribe(write);
+  const seen = whileOnScreen(layer.element, write);
+  const stop = watcher.subscribe(seen);
   return () => {
     write.cancel();
+    seen.stop();
     stop();
     video.removeEventListener("play", follow);
     video.removeEventListener("pause", follow);

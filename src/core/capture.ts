@@ -209,13 +209,18 @@ function workerSampler(
 const MAIN_THREAD_BUDGET = 0.1;
 /** Weight of the latest sample in the smoothed main-thread cost. */
 const COST_SMOOTHING = 0.2;
+/**
+ * A frame left unread is read after all when no other frame follows it within
+ * this long (ms): the last frame before a pause, or the one a seek lands on.
+ */
+const LINGER_MS = 100;
 /** A video this close to the viewport still counts as visible: its halo spills out of it. */
 const VISIBLE_MARGIN = "200px";
 
 /**
- * Sample the mean edge colors of `video` on every frame it presents, as far as
- * the main-thread budget allows, and, unless `pauseOffScreen` says otherwise,
- * only while it is (nearly) on screen.
+ * Sample the mean edge colors of `video` on every other frame it presents, as
+ * far as the main-thread budget allows, and, unless `pauseOffScreen` says
+ * otherwise, only while it is (nearly) on screen.
  * Idle while the video is paused. Returns a function that stops watching.
  */
 export function watchVideo(
@@ -257,6 +262,12 @@ export function watchVideo(
   let cost = 0;
   let frameHandle: number | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  /**
+   * Every other frame is left unread: reading each one was half of what the
+   * effects cost a slow machine, and colors one frame late do not show.
+   */
+  let spared = false;
+  let linger: ReturnType<typeof setTimeout> | undefined;
 
   /** Reading goes on while the video is on screen, or off screen if nothing needs it paused. */
   const wanted = () => visible || !(pauseOffScreen?.() ?? true);
@@ -323,14 +334,24 @@ export function watchVideo(
     }
   };
 
+  /** The frame left unread was the last one: read it. */
+  const readLate = () => {
+    behind = true;
+    catchUp();
+  };
+
   const onFrame: VideoFrameRequestCallback = () => {
     if (stopped || !wanted()) {
       return;
     }
-    // Every frame is sampled, but one at a time and within the budget: a frame
-    // that cannot be read now is caught up with right after, so the last frame
-    // before a pause or a seek is never left out.
-    if (busy || performance.now() - lastStart < gap()) {
+    clearTimeout(linger);
+    spared = !spared;
+    // The frames that are read are read one at a time and within the budget:
+    // one that cannot be read now is caught up with right after, so the last
+    // frame before a pause or a seek is never left out.
+    if (spared) {
+      linger = setTimeout(readLate, LINGER_MS);
+    } else if (busy || performance.now() - lastStart < gap()) {
       if (behind) {
         onSkip?.();
       }
@@ -356,6 +377,7 @@ export function watchVideo(
       frameHandle = undefined;
     }
     clearTimeout(timer);
+    clearTimeout(linger);
     timer = undefined;
     behind = false;
   };

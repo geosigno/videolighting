@@ -65,7 +65,7 @@ test.describe("core", () => {
     expectColor(side(after as Sample, "top"), YELLOW);
   });
 
-  test("reads every frame of a 25 fps video @perf", async ({ page }) => {
+  test("reads every other frame of a 25 fps video @perf", async ({ page }) => {
     const { samples } = await runCore(page, { ms: 3000, src: clip(360) });
     const seconds = ((samples.at(-1)?.at ?? 0) - (samples[0]?.at ?? 0)) / 1000;
     const rate = (samples.length - 1) / seconds;
@@ -73,7 +73,7 @@ test.describe("core", () => {
       type: "samples/s",
       description: rate.toFixed(1),
     });
-    expect(rate).toBeGreaterThan(FPS * 0.8);
+    expect(rate).toBeGreaterThan(FPS * 0.4);
   });
 
   test("stays under its time budget at 2160p @perf", async ({ page }) => {
@@ -144,7 +144,7 @@ for (const forced of ["webgl", "canvas"] as const) {
       );
     });
 
-    test(`delivers every frame and stays under its time budget at ${HEIGHT}p @perf`, async ({
+    test(`delivers every other frame and stays under its time budget at ${HEIGHT}p @perf`, async ({
       page,
     }) => {
       await open(page, query);
@@ -183,7 +183,8 @@ for (const forced of ["webgl", "canvas"] as const) {
       expect(mainThread).toBeLessThan(budget.mainThreadMs(HEIGHT));
       expect(watcherMs).toBeLessThan(budget.watcherMs(HEIGHT));
       expect(found.videoFps).toBeGreaterThan(15);
-      expect(found.sampleFps).toBeGreaterThanOrEqual(0.9 * found.videoFps);
+      // Every other frame is read.
+      expect(found.sampleFps).toBeGreaterThanOrEqual(0.45 * found.videoFps);
       // A shared runner without a GPU may lose a frame or two.
       expect(found.skipped).toBeLessThanOrEqual(scale > 1 ? 3 : 0);
     });

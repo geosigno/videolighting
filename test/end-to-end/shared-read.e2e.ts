@@ -25,16 +25,18 @@ import {
  */
 
 test.describe("all effects together", () => {
-  test("share one read that delivers every frame @perf", async ({ page }) => {
+  test("share one read that delivers every other frame @perf", async ({
+    page,
+  }) => {
     await open(page, { effects: ALL });
     // A full metrics window (3 s) after the first sample.
     await page.waitForTimeout(3500);
     const found = await metrics(page);
     expect(found.references).toBe(3);
-    expect(found.ratio).toBeLessThanOrEqual(1.05);
-    expect(found.ratio).toBeGreaterThan(0.8);
+    expect(found.ratio).toBeLessThanOrEqual(0.55);
+    expect(found.ratio).toBeGreaterThan(0.4);
     expect(found.videoFps).toBeGreaterThan(15);
-    expect(found.sampleFps).toBeGreaterThanOrEqual(0.9 * found.videoFps);
+    expect(found.sampleFps).toBeGreaterThanOrEqual(0.45 * found.videoFps);
     expect(found.skipped).toBe(0);
   });
 
@@ -370,12 +372,12 @@ test.describe("joining and failing", () => {
         });
       }
     }, VIDEO);
-    // 2.5 s of a 25 fps clip read on, past the throwing listener.
+    // 5 s of a 25 fps clip, read every other frame, past the throwing listener.
     await expect
       .poll(async () => (await samplesOf(page)) - before, { timeout: 10_000 })
       .toBeGreaterThanOrEqual(60);
     const found = await metrics(page);
-    expect(found.sampleFps).toBeGreaterThan(15);
+    expect(found.sampleFps).toBeGreaterThan(8);
     expect(crashed.some((message) => message.includes("boom"))).toBe(true);
     expect(await errors(page)).toEqual([]);
   });

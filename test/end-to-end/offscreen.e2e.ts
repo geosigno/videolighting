@@ -37,17 +37,43 @@ test.describe("off screen", () => {
   });
 
   test("an ambient background keeps reading", async ({ page }) => {
-    expect(await readsOffScreen(page, ["ambient"])).toBeGreaterThan(10);
+    expect(await readsOffScreen(page, ["ambient"])).toBeGreaterThan(5);
   });
 
   test("a theme keeps reading", async ({ page }) => {
-    expect(await readsOffScreen(page, ["theme"])).toBeGreaterThan(10);
+    expect(await readsOffScreen(page, ["theme"])).toBeGreaterThan(5);
   });
 
   test("a halo next to an ambient background: the background keeps the read going", async ({
     page,
   }) => {
-    expect(await readsOffScreen(page, ["halo", "ambient"])).toBeGreaterThan(10);
+    expect(await readsOffScreen(page, ["halo", "ambient"])).toBeGreaterThan(5);
+  });
+
+  test("a halo that is off screen draws nothing, and draws again once back", async ({
+    page,
+  }) => {
+    const band = (wipe = false) =>
+      page.evaluate((clear) => {
+        const top = document.querySelector<HTMLElement>(
+          '[data-vl="halo"] > div'
+        );
+        if (!top) {
+          throw new Error("no halo");
+        }
+        if (clear) {
+          top.style.backgroundImage = "";
+        }
+        return top.style.backgroundImage;
+      }, wipe);
+    // The ambient background keeps the read going while the halo is off screen.
+    expect(await readsOffScreen(page, ["halo", "ambient"])).toBeGreaterThan(5);
+    // A band wiped by hand stays empty: nothing repaints it.
+    await band(true);
+    await wait(page, 1000);
+    expect(await band()).toBe("");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(() => band()).not.toBe("");
   });
 
   test("the read follows the handles as they come and go", async ({ page }) => {
@@ -74,7 +100,7 @@ test.describe("off screen", () => {
       Object.assign(window, { extra: window.glowApi.watch(video) });
     }, VIDEO);
     await wait(page, 300);
-    expect(await rate()).toBeGreaterThan(10);
+    expect(await rate()).toBeGreaterThan(5);
     await page.evaluate(() =>
       (window as unknown as { extra: { destroy: () => void } }).extra.destroy()
     );
