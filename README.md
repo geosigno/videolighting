@@ -359,6 +359,10 @@ of `halo`. `ambient`, `theme`, `watch()` and the hooks can be anywhere on the pa
 colors coming for as long as the video plays. Pass `aroundVideo: true` to `watch()` for a handle
 that, like a halo, only draws around the video.
 
+An effect that is itself off screen draws nothing, even while the video is still read for another
+one: `halo` and `ambient` stop writing their styles, with the same 200 px margin, and paint the
+latest colors as soon as they come back.
+
 A paused video shows no new frame, so nothing is read. When it is played again or seeked, the new
 frame is read.
 
@@ -400,6 +404,10 @@ When the user asked for reduced motion (`prefers-reduced-motion: reduce`):
 
 ### Performance
 
+One frame in two is read: the colors are one frame late at most (40 ms on a 25 fps video), for
+half the work. A frame that was left out is read after all when no other follows it, so the last
+frame before a pause and the one a seek lands on always get their colors.
+
 Frames are read in a Web Worker, through a `VideoFrame`, so the main thread only hands each frame
 over. The read times WebGL and a 2D canvas on the device and uses the faster one, and only switches
 to the other when it is at least 30% faster. It times them again if the video's size changes, if
@@ -412,17 +420,17 @@ The figures below were measured on 2026-11-20 on a MacBook Pro (Apple M1 Pro, ma
 asking for a frame and having its colors. Main thread is the time the page's main thread spends on
 each frame read.
 
-| Browser | Method | Clip | Latency (p50) | Main thread / sample | Frames read |
-| --- | --- | --- | --- | --- | --- |
-| Chrome 157 | auto | 2160p | 3.8 ms | 0.05 ms | |
-| Chrome 157 | WebGL | 1080p | 2.9 ms | 0.06 ms | 25 / 25 fps |
-| Chrome 157 | canvas | 1080p | 6.0 ms | 0.05 ms | 25 / 25 fps |
-| Firefox (Playwright build) | auto | 2160p | 11.0 ms | 4.83 ms | |
-| Firefox (Playwright build) | WebGL | 1080p | 9.0 ms | 1.29 ms | 25 / 25 fps |
-| Firefox (Playwright build) | canvas | 1080p | 3.0 ms | 1.34 ms | 25 / 25 fps |
-| WebKit (Playwright build) | auto | 2160p | 3.0 ms | 0.11 ms | |
-| WebKit (Playwright build) | WebGL | 1080p | 2.0 ms | 0.01 ms | 25 / 25 fps |
-| WebKit (Playwright build) | canvas | 1080p | 12.0 ms | 0.13 ms | 25 / 25 fps |
+| Browser | Method | Clip | Latency (p50) | Main thread / sample |
+| --- | --- | --- | --- | --- |
+| Chrome 157 | auto | 2160p | 3.8 ms | 0.05 ms |
+| Chrome 157 | WebGL | 1080p | 2.9 ms | 0.06 ms |
+| Chrome 157 | canvas | 1080p | 6.0 ms | 0.05 ms |
+| Firefox (Playwright build) | auto | 2160p | 11.0 ms | 4.83 ms |
+| Firefox (Playwright build) | WebGL | 1080p | 9.0 ms | 1.29 ms |
+| Firefox (Playwright build) | canvas | 1080p | 3.0 ms | 1.34 ms |
+| WebKit (Playwright build) | auto | 2160p | 3.0 ms | 0.11 ms |
+| WebKit (Playwright build) | WebGL | 1080p | 2.0 ms | 0.01 ms |
+| WebKit (Playwright build) | canvas | 1080p | 12.0 ms | 0.13 ms |
 
 Firefox creates the `VideoFrame` on the main thread, which is why its main-thread cost is higher.
 Firefox and Safari round timers to 1 ms, so their figures are coarse. These numbers come from one
