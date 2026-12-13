@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Video.js 10 + videolighting (HTML)</title>
+    <link href="/src/style.css" rel="stylesheet">
+  </head>
+  <body>
+    <!-- Ambient target: the page background follows the video's colors. -->
+    <main class="page">
+      <!-- Halo target: a glow around the player, in the colors of the video's edges. -->
+      <div id="glow">
+        <video-player>
+          <video-skin class="player">
+            <!-- crossorigin lets videolighting read the pixels -->
+            <hls-video
+              autoplay
+              crossorigin="anonymous"
+              id="video"
+              loop
+              muted
+              playsinline
+              src="https://videolighting.geosigno.fr/video/h264/master.m3u8"
+            ></hls-video>
+          </video-skin>
+        </video-player>
+      </div>
+    </main>
+    <script src="/src/html.ts" type="module"></script>
+  </body>
+</html>

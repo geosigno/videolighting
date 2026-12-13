@@ -26,7 +26,7 @@ Demo and documentation: <https://videolighting.geosigno.fr/>
 If it is useful to you, a [star on GitHub](https://github.com/geosigno/videolighting) helps other developers find it.
 
 - [Install](#install) · [Quick start](#quick-start) · [Effects](#effects) · [Reading the colors yourself](#reading-the-colors-yourself)
-- [React](#react) · [CSS reference](#css-reference) · [CORS](#cors)
+- [React](#react) · [With Video.js 10](#with-videojs-10) · [CSS reference](#css-reference) · [CORS](#cors)
 - [Behavior](#behavior) · [Browser support](#browser-support) · [How it works](#how-it-works)
 
 ## Install
@@ -296,6 +296,54 @@ function Title() {
 `videolighting/react` is a client module (`"use client"`). You can import it from Server Components
 as usual, and it stays on the client side of the boundary. Nothing runs on the server. The effects
 start after mount.
+
+## With Video.js 10
+
+Video.js renders a real `<video>`, so the effects work on it like on any other. Give it
+`crossOrigin="anonymous"` and hand the element to videolighting.
+
+```tsx
+import "@videojs/react/video/skin.css";
+import { HlsVideo } from "@videojs/react/media/hls-video";
+import { VideoPlayer, VideoSkin } from "@videojs/react/video";
+import { useState } from "react";
+import { Ambient, Halo, LightingProvider } from "videolighting/react";
+
+export function App() {
+  const [video, setVideo] = useState<HTMLVideoElement | null>(null);
+
+  return (
+    <LightingProvider video={video}>
+      <Ambient className="page">
+        <Halo>
+          <VideoPlayer>
+            <VideoSkin className="player">
+              <HlsVideo ref={setVideo} src="/stream.m3u8" crossOrigin="anonymous" autoPlay loop muted playsInline />
+            </VideoSkin>
+          </VideoPlayer>
+        </Halo>
+      </Ambient>
+    </LightingProvider>
+  );
+}
+```
+
+With the HTML custom elements, `<hls-video>` keeps its `<video>` in a shadow root. Pass its
+`.target`:
+
+```js
+import "@videojs/html/video/player";
+import "@videojs/html/video/skin";
+import "@videojs/html/media/hls-video";
+import { ambient, halo } from "videolighting";
+
+const media = document.querySelector("hls-video");
+halo(media.target, document.querySelector("#glow"));
+ambient(media.target, document.querySelector(".page"));
+```
+
+Both versions are in [`examples/videojs`](examples/videojs).
+[Open it in StackBlitz](https://stackblitz.com/github/geosigno/videolighting/tree/master/examples/videojs).
 
 ## CSS reference
 

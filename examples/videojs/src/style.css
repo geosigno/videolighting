@@ -1,0 +1,18 @@
+body {
+  margin: 0;
+  background: #101018;
+}
+
+/* The ambient layer sits behind its element's content; the dark base shows through it. */
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+}
+
+.player {
+  width: min(800px, 80vw);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 16px;
+}
